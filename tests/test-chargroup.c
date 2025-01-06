@@ -83,6 +83,29 @@ void chargroup_core( ) {
   test_oracle_start( stdout );
   chargroup_print(cg);
   test_oracle_check( "Can print a chargoup with all chars - op *", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or more times." );
+  //tests for ? operator
+  chargroup_t cg_q = chargroup_new();
+  chargroup_add_char(cg_q, 'x');
+  chargroup_set_operator_question(cg_q);
+
+  test_assert(chargroup_has_operator_question(cg_q), "Can setup ? operator");
+
+  test_oracle_start(stdout);
+  chargroup_print(cg_q);
+  test_oracle_check("Printing a chargroup with ? operator", "One in \"x\", zero or one time.");
+
+  //tests for + operator
+  chargroup_t cg_p = chargroup_new();
+  chargroup_add_char(cg_p, 'y');
+  chargroup_set_operator_plus(cg_p);
+
+  test_assert(chargroup_has_operator_plus(cg_p), "Can setup + operator");
+
+  test_oracle_start(stdout);
+  chargroup_print(cg_p);
+  test_oracle_check("Printing a chargroup with + operator", "One in \"y\", one or more times.");
+
+
 }
 
 
