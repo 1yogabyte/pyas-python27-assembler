@@ -13,8 +13,8 @@
 #include <pyas/queue.h>
 
 struct link_t {
-  void          *content;
   struct link_t *next;
+  void          *content;
 };
 
 queue_t queue_new( void ) {
