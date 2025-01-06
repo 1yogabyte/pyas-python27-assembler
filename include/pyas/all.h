@@ -22,6 +22,9 @@ extern "C" {
 #include <pyas/regexp.h>
 #include <pyas/lexem.h>
 
+#include <pyas/chargroup.h>
+#include <pyas/regexp.h>
+
 #ifdef __cplusplus
 }
 #endif
