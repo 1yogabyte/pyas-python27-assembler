@@ -13,6 +13,7 @@
 #include <unistd.h>
 
 #include <pyas/all.h>
+#include <pyas/chargroup.h>
 #include <unitest/unitest.h>
 
 // examples
@@ -36,9 +37,9 @@ void chargroup_core( ) {
   test_abort( chargroup_print(NULL), "Printing a NULL chargroup aborts");
 
   cg = chargroup_new();
-  test_assert( NULL != cg, "A new hargrpoup is not null");
-  test_assert( ! chargroup_has_char(cg, 'a') , "A new hargrpoup has no char");
-  test_assert( ! chargroup_has_char(cg, '#') , "A new hargrpoup has no char");
+  test_assert( NULL != cg, "A new chargrpoup is not null");
+  test_assert( ! chargroup_has_char(cg, 'a') , "A new chargrpoup has no char");
+  test_assert( ! chargroup_has_char(cg, '#') , "A new chargrpoup has no char");
 
   chargroup_add_char(cg, 'b');
   test_assert( ! chargroup_has_char(cg, 'a') , "adding a char is OK");
@@ -82,8 +83,8 @@ void chargroup_core( ) {
   test_oracle_start( stdout );
   chargroup_print(cg);
   test_oracle_check( "Can print a chargoup with all chars - op *", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or more times." );
-
 }
+
 
 
 int main ( int argc, char *argv[] ) {
