@@ -8,7 +8,7 @@
  */
 
 #include <stdio.h>
-
+#include <pyas/chargroup.h>
 #include <pyas/regexp.h>
 
 
@@ -47,4 +47,31 @@ int re_match( char *regexp, char *source, char **end ) {
 
   if ( end ) *end = source;
   return 0;
+}
+
+list_t re_read(char* regexp_str) {
+  if( NULL == regexp_str ) {
+    return NULL;
+  }
+  list_t l = list_new();
+  chargroup_t cg = chargroup_new();
+  for(int i = 0 ; regexp_str[i] != '\0' ; i++) {
+    if(regexp_str[i] == '.') {
+      chargroup_add_char(cg, '.');
+    } else if(regexp_str[i] == '*') {
+      chargroup_add_char(cg, '*');
+    } else {
+      chargroup_add_char(cg, regexp_str[i]);
+    }
+  }
+  l = cons(cg, l);
+  return l;
+}
+
+void re_print(list_t regexp) {
+  list_t l = regexp;
+  while( ! nilp(l) ) {
+    chargroup_print( car(l) );
+    l = cdr(l);
+  }
 }
