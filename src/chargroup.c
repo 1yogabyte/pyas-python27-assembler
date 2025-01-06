@@ -91,7 +91,7 @@ int chargroup_delete_cb(void * cg) {
   struct chargroup *group = (struct chargroup *)cg;
 
   chargroup_delete(group);
-  return -1;
+  return 1;
 }
 
 // @TODO  coder
@@ -102,5 +102,5 @@ int chargroup_print_cb(void * cg) {
   struct chargroup *group = (struct chargroup *)cg;
 
   chargroup_print(group);
-  return -1;
+  return 1;
 }
