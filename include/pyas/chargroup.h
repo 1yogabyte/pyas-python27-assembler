@@ -17,6 +17,8 @@ extern "C" {
 struct chargroup {
   char set[128] ; // ou char set[256] . Un tableau de booléen indexé par un caractère
   int  has_star_operator ; // booléen. Vrai si operateur * activé. A NOTER : à faire évoluer plus tard !
+  int has_question_operator;     // Indicates if '?' is active
+  int has_plus_operator;
 };
 
 typedef struct chargroup * chargroup_t;

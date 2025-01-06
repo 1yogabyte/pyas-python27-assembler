@@ -46,11 +46,16 @@ void chargroup_print(chargroup_t cg) {
     }
   }
   printf("\", ");
-  if( cg->has_star_operator ) {
-    printf("zero or more times.");
+  if (cg->has_star_operator) {
+      printf("zero or more times.");
+  } else if (cg->has_question_operator) {
+      printf("zero or one time.");
+  } else if (cg->has_plus_operator) {
+      printf("one or more times.");
   } else {
-    printf("one time.");
+      printf("one time.");
   }
+
 }
 
 void chargroup_add_char(chargroup_t cg, char c) {
@@ -80,6 +85,26 @@ void chargroup_set_operator_star(chargroup_t cg) {
 int chargroup_has_operator_star(chargroup_t cg) {
   assert( NULL != cg );
   return cg->has_star_operator;
+}
+
+void chargroup_set_operator_question(chargroup_t cg){
+  assert( NULL != cg );
+  cg->has_question_operator = 1;
+}
+
+int chargroup_has_operator_question(chargroup_t cg){
+  assert( NULL != cg);
+  return cg->has_question_operator;
+}
+
+void chargroup_set_operator_plus(chargroup_t cg){
+  assert( NULL != cg );
+  cg->has_plus_operator = 1;
+}
+
+int chargroup_has_operator_plus(chargroup_t cg){
+  assert( NULL != cg);
+  return cg->has_plus_operator;
 }
 
 
