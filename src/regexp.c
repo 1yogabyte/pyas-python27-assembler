@@ -92,7 +92,6 @@ list_t re_read(char* regexp_str) {
   queue_t q = queue_new();
   chargroup_t cg = chargroup_new();
 
-
   if (regexp_str[0] == '*' || regexp_str[0] == '?' || regexp_str[0] == '+') {
     chargroup_delete_cb(cg);
     return NULL;
@@ -120,6 +119,38 @@ list_t re_read(char* regexp_str) {
       } else if (regexp_str[i] == '+') {
         chargroup_set_operator(cg, OPERATOR_PLUS);
       }
+    } else if (regexp_str[i] == '[') {
+      i++;
+      while (regexp_str[i] != ']' && regexp_str[i] != '\0') {
+        if (regexp_str[i] == '\\') {
+          i++;
+          if (regexp_str[i] == '\0') {
+            chargroup_delete_cb(cg);
+            return NULL;
+          }
+          chargroup_add_char(cg, regexp_str[i]);
+        } else if (regexp_str[i + 1] == '-' && regexp_str[i + 2] != ']' && regexp_str[i + 2] != '\0') {
+          chargroup_add_all_chars_between(cg, regexp_str[i], regexp_str[i + 2]);
+          i += 2;
+        } else {
+          chargroup_add_char(cg, regexp_str[i]);
+        }
+        i++;
+      }
+      if (regexp_str[i] != ']') {
+        chargroup_delete_cb(cg);
+        return NULL;
+      }
+      if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
+        i++;
+        if (regexp_str[i] == '*') {
+          chargroup_set_operator(cg, OPERATOR_STAR);
+        } else if (regexp_str[i] == '?') {
+          chargroup_set_operator(cg, OPERATOR_QUESTION);
+        } else if (regexp_str[i] == '+') {
+          chargroup_set_operator(cg, OPERATOR_PLUS);
+        }
+      }
     } else {
       chargroup_add_char(cg, regexp_str[i]);
       if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
@@ -138,7 +169,7 @@ list_t re_read(char* regexp_str) {
   }
   chargroup_delete_cb(cg);
   return queue_to_list(q);
-
+}
 
 void re_print(list_t regexp) {
   list_t l = regexp;
@@ -147,4 +178,4 @@ void re_print(list_t regexp) {
     l = cdr(l);
   }
 }
-}
+
