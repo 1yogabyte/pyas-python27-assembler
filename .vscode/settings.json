@@ -5,5 +5,5 @@
 	"C_Cpp.formatting": "clangFormat",
 	"debug.onTaskErrors": "showErrors",
 	"C_Cpp.intelliSenseEngine": "default",
-	"C_Cpp.errorSquiggles": "enabledIfIncludesResolve",
+	"C_Cpp.errorSquiggles": "disabled",
 }

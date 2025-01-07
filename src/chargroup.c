@@ -68,6 +68,16 @@ void chargroup_add_char(chargroup_t cg, char c) {
   cg->set[(int)c] = 1;
 }
 
+void chargroup_add_all_chars_between(chargroup_t cg, char c1, char c2) {
+  assert(NULL != cg);
+  assert(c1 >= 0);
+  assert(c2 >= 0);
+  assert(c1<c2);
+
+  for (int i = (int)c1; i<=(int)c2; i++){
+    cg->set[i] = 1;}
+}
+
 void chargroup_add_all_chars(chargroup_t cg) {
   assert(NULL != cg);
   for (int i = 0; i < 128; i++) {
@@ -75,11 +85,48 @@ void chargroup_add_all_chars(chargroup_t cg) {
   }
 }
 
+void chargroup_add_list(chargroup_t cg, const char* list) {
+  assert(NULL != cg);
+  assert(NULL != list);
+  while (*list) {
+    chargroup_add_char(cg, *list);
+    list++;
+  }
+}
+
 int chargroup_has_char(chargroup_t cg, char c) {
   assert(NULL != cg);
   assert(c >= 0);
   return cg->set[(int)c];
+} 
+
+int chargroup_has_list(chargroup_t cg, const char *list) {
+    assert(NULL != cg);
+    assert(NULL != list);
+
+    while (*list) {
+        if (!chargroup_has_char(cg, *list)) {
+            return 0; //si un caractère n'est pas trouvé, retourne 0
+        }
+        list++; //avance au caractère suivant
+    }
+    return 1; //tous les caractères sont présents
 }
+
+int chargroup_has_all_chars_between(chargroup_t cg, char c1, char c2) {
+  assert(NULL != cg);
+  assert(c1 >= 0);
+  assert(c2 >= 0);
+  assert(c1<c2);
+  int verif = 1;
+  for (int i = (int)c1; i<=(int)c2; i++){
+    if (cg->set[i] == 0){
+      verif = 0;
+    }
+  }
+  return verif;
+}
+  
 
 void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op) {
   assert(NULL != cg);
