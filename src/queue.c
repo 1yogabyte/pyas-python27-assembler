@@ -27,6 +27,18 @@ int     queue_empty( queue_t q ) {
 
 queue_t enqueue( queue_t q, void* object ) {
   struct link_t *new = queue_new();
+   new=calloc(1,sizeof(*new));
+  if(new==NULL){
+    printf("On peut pas ajouter\n");
+    return NULL;
+  } 
+  new->content=object;
+  if(queue_empty(q)){
+    new->next=new;
+  }
+  new->next=q->next;
+  q->next = new ;
+
 
   /* TODO! */
 
@@ -35,6 +47,9 @@ queue_t enqueue( queue_t q, void* object ) {
 
 list_t  queue_to_list( queue_t q ) {
   list_t l = list_new();
+  l=q->next;
+  q->next=NULL;
+
 
   /* TODO! */
 

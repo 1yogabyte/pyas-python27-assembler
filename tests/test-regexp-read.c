@@ -21,6 +21,15 @@
 
 void test_re_read_basic() {
   test_suite( "Basic tests for function re_read" );
+  char *simple_regexp = "a";
+    list_t result = re_read(simple_regexp);
+    assert(result != NULL);
+    assert(list_size(result) == 1);
+
+    printf("Test 1: single character 'a' passed.\n");
+    re_print(result);
+
+    list_free(result);
 
   list_t l = nil;
   l = re_read("a+b");
@@ -33,8 +42,44 @@ void test_re_read_basic() {
 
 void test_re_read_single_chargroup( ) {
   test_suite( "Tests for function re_read when having a single chargroup" );
+   char *star_regexp = "a*";
+    list_t result = re_read(star_regexp);
+    assert(result != NULL);
+    assert(list_size(result) == 1);
 
+    printf("Test 2: single group 'a*' passed.\n");
+    re_print(result);
+
+    list_free(result);
+    // Cas 3: Expression régulière avec 'a*' suivi de 'b' (2 groupes)
+  char *regexp3 = "a*b";
+  list_t result3 = re_read(regexp3);
+  assert(result3 != NULL);
+  assert(list_size(result3) == 2);
+  printf("Test 3: group 'a*' followed by 'b' passed.\n");
+  re_print(result3);
+  list_free(result3);
+
+  // Cas 4: Expression régulière avec 'a*b' suivi de '.c*' puis 'def' (7 groupes)
+  char *regexp4 = "a*b.c*def";
+  list_t result4 = re_read(regexp4);
+  assert(result4 != NULL);
+  assert(list_size(result4) == 7);
+  printf("Test 4: complex group 'a*b.c*def' passed.\n");
+  re_print(result4);
+  list_free(result4);
+
+  // Cas 5: Expression régulière avec échappement, 'a*b\.c\*def' (8 groupes)
+  char *regexp5 = "a*b\\.c\\*def";
+  list_t result5 = re_read(regexp5);
+  assert(result5 != NULL);
+  assert(list_size(result5) == 8);
+  printf("Test 5: escaped characters 'a*b\\.c\\*def' passed.\n");
+  re_print(result5);
+  list_free(result5);
 }
+
+
 
 int main ( int argc, char *argv[] ) {
 
