@@ -19,9 +19,16 @@
 // EXAMPLES :
 
 
-void test_re_read_basic( ) {
+void test_re_read_basic() {
   test_suite( "Basic tests for function re_read" );
 
+  list_t l = nil;
+  l = re_read("a+b");
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Can print a non-empty list", "One in \"a\", one or more times.One in \"b\", one time.");
+  list_delete(l, chargroup_delete_cb);
 }
 
 void test_re_read_single_chargroup( ) {

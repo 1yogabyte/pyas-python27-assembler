@@ -1,6 +1,5 @@
 /**
  * @file test-list.c
- * @author François Cayre <francois.cayre@grenoble-inp.fr>
  * @brief Driver for list of lexems.
  *
  * Tests unitaires pour les "listes de lexems"
@@ -16,41 +15,25 @@
 #include <pyas/chargroup.h>
 #include <unitest/unitest.h>
 
-// examples
-// test_assert( 4 != sum( array, 2 ),
-//              "Negative test that passes" );
-//
-// test_abort( sum( NULL, 3 ),
-//             "Can check for abort()'s (pre-/post-conditions)" );
-//
-// /* Sometimes, you want to check something that you print: */
-// test_oracle_start( stdout );
-// use_sum( array, 4 );
-// test_oracle_check( "An inline oracle that passes", "The sum is: 10\n" );
-
-
-void chargroup_core( ) {
-  test_suite( "Core tests for module chargroup" );
+void chargroup_core() {
+  test_suite("Core tests for module chargroup");
 
   chargroup_t cg = NULL;
 
-  test_abort( chargroup_print(NULL), "Printing a NULL chargroup aborts");
+  test_abort(chargroup_print(NULL), "Printing a NULL chargroup aborts");
 
   cg = chargroup_new();
-  test_assert( NULL != cg, "A new chargrpoup is not null");
-  test_assert( ! chargroup_has_char(cg, 'a') , "A new chargrpoup has no char");
-  test_assert( ! chargroup_has_char(cg, '#') , "A new chargrpoup has no char");
+  test_assert(NULL != cg, "A new chargroup is not null");
+  test_assert(!chargroup_has_char(cg, 'a'), "A new chargroup has no char");
+  test_assert(!chargroup_has_char(cg, '#'), "A new chargroup has no char");
 
   chargroup_add_char(cg, 'b');
-  test_assert( ! chargroup_has_char(cg, 'a') , "adding a char is OK");
-  test_assert( chargroup_has_char(cg, 'b') , "adding a char is OK");
+  test_assert(!chargroup_has_char(cg, 'a'), "adding a char is OK");
+  test_assert(chargroup_has_char(cg, 'b'), "adding a char is OK");
 
-  test_oracle_start( stdout );
+  test_oracle_start(stdout);
   chargroup_print(cg);
-  test_oracle_check( "Printing a chargroup with one char is OK", "One in \"b\", one time." );
-
-
-
+  test_oracle_check("Printing a chargroup with one char is OK", "One in \"b\", one time.");
 
   chargroup_add_char(cg, 'a');
   chargroup_add_char(cg, '*');
@@ -61,61 +44,57 @@ void chargroup_core( ) {
   chargroup_add_char(cg, '%');
   chargroup_add_char(cg, '"');
 
-  chargroup_set_operator_star(cg);
+  chargroup_set_operator(cg, OPERATOR_STAR);
 
-  test_assert( chargroup_has_char(cg, 'a'), "can set a char in a chargroup #3");
-  test_assert( chargroup_has_char(cg, '1'), "can set a char in a chargroup #4");
-  test_assert( chargroup_has_char(cg, '*'), "can set a char in a chargroup #5");
-  test_assert( chargroup_has_char(cg, '.'), "can set a char in a chargroup #6");
-  test_assert( chargroup_has_char(cg, '\\'), "can set a char in a chargroup #7");
-  test_assert( ! chargroup_has_char(cg, '0') , "can set a char in a chargroup #8");
-  test_assert( chargroup_has_char(cg, '%') , "can set a char in a chargroup #8");
-  test_assert( chargroup_has_char(cg, '"') , "can set a char in a chargroup #8");
-  test_assert( chargroup_has_operator_star(cg) , "can setup * operator");
+  test_assert(chargroup_has_char(cg, 'a'), "can set a char in a chargroup #3");
+  test_assert(chargroup_has_char(cg, '1'), "can set a char in a chargroup #4");
+  test_assert(chargroup_has_char(cg, '*'), "can set a char in a chargroup #5");
+  test_assert(chargroup_has_char(cg, '.'), "can set a char in a chargroup #6");
+  test_assert(chargroup_has_char(cg, '\\'), "can set a char in a chargroup #7");
+  test_assert(!chargroup_has_char(cg, '0'), "can set a char in a chargroup #8");
+  test_assert(chargroup_has_char(cg, '%'), "can set a char in a chargroup #8");
+  test_assert(chargroup_has_char(cg, '"'), "can set a char in a chargroup #8");
+  test_assert(chargroup_get_operator(cg) == OPERATOR_STAR, "can setup * operator");
 
-
-  test_oracle_start( stdout );
+  test_oracle_start(stdout);
   chargroup_print(cg);
-  test_oracle_check( "Can print a chargoup with multiple chars", "One in \"\\n\"%%*.1\\ab\", zero or more times." );
+  test_oracle_check("Can print a chargoup with multiple chars", "One in \"\\n\"%%*.1\\ab\", zero or more times.");
 
   chargroup_add_all_chars(cg);
 
-  test_oracle_start( stdout );
+  test_oracle_start(stdout);
   chargroup_print(cg);
-  test_oracle_check( "Can print a chargoup with all chars - op *", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or more times." );
-  //tests for ? operator
+  test_oracle_check("Can print a chargoup with all chars - op *", "One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", zero or more times.");
+
+  // tests for ? operator
   chargroup_t cg_q = chargroup_new();
   chargroup_add_char(cg_q, 'x');
-  chargroup_set_operator_question(cg_q);
+  chargroup_set_operator(cg_q, OPERATOR_QUESTION);
 
-  test_assert(chargroup_has_operator_question(cg_q), "Can setup ? operator");
+  test_assert(chargroup_get_operator(cg_q) == OPERATOR_QUESTION, "Can setup ? operator");
 
   test_oracle_start(stdout);
   chargroup_print(cg_q);
   test_oracle_check("Printing a chargroup with ? operator", "One in \"x\", zero or one time.");
 
-  //tests for + operator
+  // tests for + operator
   chargroup_t cg_p = chargroup_new();
   chargroup_add_char(cg_p, 'y');
-  chargroup_set_operator_plus(cg_p);
+  chargroup_set_operator(cg_p, OPERATOR_PLUS);
 
-  test_assert(chargroup_has_operator_plus(cg_p), "Can setup + operator");
+  test_assert(chargroup_get_operator(cg_p) == OPERATOR_PLUS, "Can setup + operator");
 
   test_oracle_start(stdout);
   chargroup_print(cg_p);
   test_oracle_check("Printing a chargroup with + operator", "One in \"y\", one or more times.");
 
-
+  chargroup_delete(cg);
+  chargroup_delete(cg_q);
+  chargroup_delete(cg_p);
 }
 
-
-
-int main ( int argc, char *argv[] ) {
-
-  unit_test( argc, argv );
-
-
-  chargroup_core( );
-
-  exit( EXIT_SUCCESS );
+int main(int argc, char *argv[]) {
+  unit_test(argc, argv);
+  chargroup_core();
+  exit(EXIT_SUCCESS);
 }

@@ -113,7 +113,7 @@ static void re_constant( void ) {
 
 }
 
-static void re_dot( void ) {
+static void re_dot( void ) {list_t l = nil;
   char      *end;
 
   test_suite( "`.` core properties" );

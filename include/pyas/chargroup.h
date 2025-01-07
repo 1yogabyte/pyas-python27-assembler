@@ -1,9 +1,8 @@
 /**
- * @file regexp.h
- * @author François Cayre <francois.cayre@grenoble-inp.fr>
- * @brief General include for regexp
+ * @file chargroup.h
+ * @brief General include for chargroup
  *
- * General include for regexp, as in the project's pdf document
+ * General include for chargroup, as in the project's pdf document
  */
 
 #ifndef _CHARGROUP_H_
@@ -13,12 +12,17 @@
 extern "C" {
 #endif
 
+typedef enum {
+  OPERATOR_NONE,
+  OPERATOR_STAR,
+  OPERATOR_QUESTION,
+  OPERATOR_PLUS
+} chargroup_operator_e;
+
 // @TODO Faire un type opaque...
 struct chargroup {
-  char set[128] ; // ou char set[256] . Un tableau de booléen indexé par un caractère
-  int  has_star_operator ; // booléen. Vrai si operateur * activé. A NOTER : à faire évoluer plus tard !
-  int has_question_operator;     // Indicates if '?' is active
-  int has_plus_operator;
+  char set[128]; // ou char set[256] . Un tableau de booléen indexé par un caractère
+  chargroup_operator_e operator; // Utilisation de l'énumération pour les opérateurs
 };
 
 typedef struct chargroup * chargroup_t;
@@ -52,33 +56,13 @@ void chargroup_add_all_chars(chargroup_t cg);
 // PRECONDITION : 0<=c
 int chargroup_has_char(chargroup_t cg, char c);
 
-// Allume l'opérateur * ("zero or more")
+// Allume l'opérateur spécifié
 // PRECONDITION cg != NULL
-void chargroup_set_operator_star(chargroup_t cg);
+void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op);
 
-// Retourne True (1) si l'opérateur * est activé dans le chargroup cg, False sinon
+// Retourne l'opérateur activé dans le chargroup cg
 // PRECONDITION cg != NULL
-int chargroup_has_operator_star(chargroup_t cg);
-
-// ... etc
-// autres prototypes de fonction à réfléchir
-
-// Allume l'opérateur ? ("zero or one")
-// PRECONDITION cg != NULL
-void chargroup_set_operator_question(chargroup_t cg);
-
-// Retourne True (1) si l'opérateur ? est activé dans le chargroup cg, False sinon
-// PRECONDITION cg != NULL
-int chargroup_has_operator_question(chargroup_t cg);
-
-// Allume l'opérateur + ("one or more")
-// PRECONDITION cg != NULL
-void chargroup_set_operator_plus(chargroup_t cg);
-
-// Retourne True (1) si l'opérateur + est activé dans le chargroup cg, False sinon
-// PRECONDITION cg != NULL
-int chargroup_has_operator_plus(chargroup_t cg);
-
+chargroup_operator_e chargroup_get_operator(chargroup_t cg);
 
 ////////
 // Fonctions callback pour le cas ou des chargroup
@@ -91,8 +75,10 @@ int chargroup_delete_cb(void * cg);
 // Fonction "callback" d'affichage d'un groupe de caractères
 int chargroup_print_cb(void * cg);
 
+
+
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* _ALL_H_ */
+#endif /* _CHARGROUP_H_ */

@@ -1,7 +1,6 @@
 /**
  * @file chargroup.c
- * @author NC
- * @brief manipulation des gropupes de caractères
+ * @brief manipulation des groupes de caractères
  */
 
 #include <stdlib.h>
@@ -15,30 +14,31 @@
 chargroup_t chargroup_new() {
   chargroup_t cg = NULL;
   cg = calloc(1, sizeof(*cg));
-  if( NULL == cg) {
+  if (NULL == cg) {
     fprintf(stderr, "Erreur grave 875***\n");
     exit(1);
   }
+  cg->operator = OPERATOR_NONE;
   return cg;
 }
 
 void chargroup_delete(chargroup_t cg) {
-  assert( NULL != cg );
+  assert(NULL != cg);
   free(cg);
 }
 
 void chargroup_print(chargroup_t cg) {
-  assert( NULL != cg );
+  assert(NULL != cg);
   printf("One in \"");
-  for(int i = 0 ; i < 128 ; i++) {
-    if( cg->set[i] ) {
-      if( isgraph( i ) ) {
+  for (int i = 0; i < 128; i++) {
+    if (cg->set[i]) {
+      if (isgraph(i)) {
         printf("%c", i);
-      } else if(i == '\n') {
+      } else if (i == '\n') {
         printf("\\n");
-      } else if(i == '\t') {
+      } else if (i == '\t') {
         printf("\\t");
-      } else if(i == ' ') {
+      } else if (i == ' ') {
         printf(" ");
       } else {
         printf("€");
@@ -46,86 +46,59 @@ void chargroup_print(chargroup_t cg) {
     }
   }
   printf("\", ");
-  if (cg->has_star_operator) {
+  switch (cg->operator) {
+    case OPERATOR_STAR:
       printf("zero or more times.");
-  } else if (cg->has_question_operator) {
+      break;
+    case OPERATOR_QUESTION:
       printf("zero or one time.");
-  } else if (cg->has_plus_operator) {
+      break;
+    case OPERATOR_PLUS:
       printf("one or more times.");
-  } else {
+      break;
+    default:
       printf("one time.");
+      break;
   }
-
 }
 
 void chargroup_add_char(chargroup_t cg, char c) {
-  assert( NULL != cg );
-  assert( c >= 0);
-  cg->set[ (int) c] = 1;
+  assert(NULL != cg);
+  assert(c >= 0);
+  cg->set[(int)c] = 1;
 }
 
 void chargroup_add_all_chars(chargroup_t cg) {
-  assert( NULL != cg );
-  for(int i = 0 ; i < 128 ; i++) {
+  assert(NULL != cg);
+  for (int i = 0; i < 128; i++) {
     cg->set[i] = 1;
   }
 }
 
 int chargroup_has_char(chargroup_t cg, char c) {
-  assert( NULL != cg );
-  assert( c >= 0);
-  return cg->set[ (int)c ];
+  assert(NULL != cg);
+  assert(c >= 0);
+  return cg->set[(int)c];
 }
 
-void chargroup_set_operator_star(chargroup_t cg) {
-  assert( NULL != cg );
-  cg->has_star_operator = 1;
+void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op) {
+  assert(NULL != cg);
+  cg->operator = op;
 }
 
-int chargroup_has_operator_star(chargroup_t cg) {
-  assert( NULL != cg );
-  return cg->has_star_operator;
+chargroup_operator_e chargroup_get_operator(chargroup_t cg) {
+  assert(NULL != cg);
+  return cg->operator;
 }
 
-void chargroup_set_operator_question(chargroup_t cg){
-  assert( NULL != cg );
-  cg->has_question_operator = 1;
+int chargroup_delete_cb(void *cg) {
+  assert(NULL != cg);
+  chargroup_delete((chargroup_t)cg);
+  return 0;
 }
 
-int chargroup_has_operator_question(chargroup_t cg){
-  assert( NULL != cg);
-  return cg->has_question_operator;
-}
-
-void chargroup_set_operator_plus(chargroup_t cg){
-  assert( NULL != cg );
-  cg->has_plus_operator = 1;
-}
-
-int chargroup_has_operator_plus(chargroup_t cg){
-  assert( NULL != cg);
-  return cg->has_plus_operator;
-}
-
-
-// @TODO  coder
-int chargroup_delete_cb(void * cg) {
-  assert( NULL != cg );
-
-  // Conversion du pointeur générique (void *) en pointeur vers struct chargroup
-  struct chargroup *group = (struct chargroup *)cg;
-
-  chargroup_delete(group);
-  return 1;
-}
-
-// @TODO  coder
-int chargroup_print_cb(void * cg) {
-  assert( NULL != cg );
-
-  // Conversion du pointeur générique (void *) en pointeur vers struct chargroup
-  struct chargroup *group = (struct chargroup *)cg;
-
-  chargroup_print(group);
-  return 1;
+int chargroup_print_cb(void *cg) {
+  assert(NULL != cg);
+  chargroup_print((chargroup_t)cg);
+  return 0;
 }
