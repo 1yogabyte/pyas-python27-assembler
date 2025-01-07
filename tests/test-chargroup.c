@@ -112,6 +112,10 @@ void chargroup_core() {
 
   test_assert(chargroup_has_char(cg_combo, 'x'), "Combo contains 'x'");
   test_assert(chargroup_has_char(cg_combo, 'z'), "Combo contains 'z'");
+  test_assert(chargroup_has_list(cg_combo, "xyz"), "List fully contains 'xyz'");
+  test_assert(!chargroup_has_list(cg_combo, "abc"), "List does not contain 'abc'");
+  test_assert(chargroup_has_list(cg_combo, "xz"), "List contains 'xz'");
+  test_assert(!chargroup_has_list(cg_combo, "1x"), "List does not contain '1x'");
   test_assert(chargroup_get_operator(cg_combo) == OPERATOR_PLUS, "Combo operator is +");
 
   test_oracle_start(stdout);
