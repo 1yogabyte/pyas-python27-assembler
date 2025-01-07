@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h> /* NULL */
 
-#include <pyas/queue.h>
+#include <pyas/all.h>
 
 struct link_t {
   struct link_t *next;
@@ -21,13 +21,20 @@ queue_t queue_new( void ) {
   return NULL;
 }
 
-int     queue_empty( queue_t q ) {
+int queue_empty( queue_t q ) {
   return queue_new() == q;
 }
 
 queue_t enqueue( queue_t q, void* object ) {
   struct link_t *new = queue_new();
    new=calloc(1,sizeof(*new));
+
+  if(queue_empty(q)) {
+    new->next = new;
+    new->content = object;
+    return new;
+  }
+  
   if(new==NULL){
     printf("On peut pas ajouter\n");
     return NULL;
@@ -38,20 +45,14 @@ queue_t enqueue( queue_t q, void* object ) {
   }
   new->next=q->next;
   q->next = new ;
-
-
-  /* TODO! */
-
   return new;
 }
 
 list_t  queue_to_list( queue_t q ) {
   list_t l = list_new();
-  l=q->next;
-  q->next=NULL;
-
-
-  /* TODO! */
-
+  if (!queue_empty(q)) {
+    l = q->next;
+    q->next = NULL;
+  }
   return l;
 }

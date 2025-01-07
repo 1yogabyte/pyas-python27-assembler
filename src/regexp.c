@@ -8,8 +8,7 @@
  */
 
 #include <stdio.h>
-#include <pyas/chargroup.h>
-#include <pyas/regexp.h>
+#include <pyas/all.h>
 
 
 static int re_match_zero_or_more( char c, char *regexp, char *source , char **end ) {
@@ -49,35 +48,11 @@ int re_match( char *regexp, char *source, char **end ) {
   return 0;
 }
 
-// list_t re_read(char* regexp_str) {
-//   if( NULL == regexp_str ) {
-//     return NULL;
-//   }
-//   list_t l = list_new();
-//   for(int i = 0 ; regexp_str[i] != '\0' ; i++) {
-//     chargroup_t cg = chargroup_new();
-//     if(regexp_str[i] == '.') {
-//       chargroup_add_all_chars(cg);
-//     } else if(regexp_str[i] == '*') {
-//       chargroup_set_operator(cg, OPERATOR_STAR);
-//     } else if(regexp_str[i] == '?') {
-//       chargroup_set_operator(cg, OPERATOR_QUESTION);
-//     } else if(regexp_str[i] == '+') {
-//       chargroup_set_operator(cg, OPERATOR_PLUS);
-//     } else {
-//       chargroup_add_char(cg, regexp_str[i]);
-//     }
-    
-//   }
-//   l = cons(cg, l);
-//   return l;
-// }
-
 list_t re_read(char* regexp_str) {
   if (NULL == regexp_str) {
     return NULL;
   }
-  list_t l = nil;
+  queue_t q = queue_new();
   chargroup_t cg = chargroup_new();
   for (int i = 0; regexp_str[i] != '\0'; i++) {
     if (regexp_str[i] == '.') {
@@ -90,9 +65,8 @@ list_t re_read(char* regexp_str) {
       chargroup_set_operator(cg, OPERATOR_PLUS);
     } else {
       chargroup_add_char(cg, regexp_str[i]);
-      // Check if the next character is an operator
       if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
-        i++; // Skip the operator as it is already handled
+        i++; 
         if (regexp_str[i] == '*') {
           chargroup_set_operator(cg, OPERATOR_STAR);
         } else if (regexp_str[i] == '?') {
@@ -102,13 +76,14 @@ list_t re_read(char* regexp_str) {
         }
       }
     }
-    // Add to the front of the list
-    l = cons(cg, l);
+    q = enqueue(q, cg);
+    
     cg = chargroup_new();
   }
-  chargroup_delete_cb(cg); // Free the last allocated chargroup
-  return reverse_list(l); // Reverse the list before returning
+  chargroup_delete_cb(cg); 
+  return queue_to_list(q); 
 }
+
 
 void re_print(list_t regexp) {
   list_t l = regexp;
