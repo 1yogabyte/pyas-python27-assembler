@@ -28,14 +28,14 @@ void chargroup_delete(chargroup_t cg) {
   free(cg);
 }
 
-void chargroup_inv(chargroup_t cg){
+void chargroup_inverse(chargroup_t cg){
   assert(NULL != cg);
   if (cg->chapeau == 1)
   {
     for(int i =0; i<128; i++)
     {
-      if(cg->set[i]==0) cg->set[i]==1;
-      else cg->set[i]==0;
+      if(cg->set[i]==0) cg->set[i]=1;
+      else cg->set[i]=0;
     }
   }
 }
@@ -190,7 +190,7 @@ chargroup_operator_e chargroup_get_operator(chargroup_t cg) {
   return cg->operator;
 }
 
-chargroup_set_chapeau(chargroup_t cg, int chap){
+void chargroup_set_chapeau(chargroup_t cg, int chap){
   assert(NULL != cg);
   assert(chap == 0 || chap == 1);
 }

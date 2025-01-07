@@ -21,6 +21,7 @@ extern "C" {
   int     queue_empty( queue_t q );
   queue_t enqueue( queue_t q, void* object );
   list_t  queue_to_list( queue_t q );
+  void queue_delete(queue_t q, action_t delete);
 
 #ifdef __cplusplus
 }

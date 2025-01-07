@@ -56,3 +56,36 @@ list_t  queue_to_list( queue_t q ) {
   }
   return l;
 }
+
+void queue_delete(queue_t q, action_t delete) {
+  if (queue_empty(q)) {
+    return;
+  }
+
+  struct link_t *current = q->next;
+  struct link_t *next;
+
+  // Eleement = 1
+  if (current == q) {
+    if (delete) {
+      delete(current->content);
+    }
+    free(current);
+    return;
+  }
+
+  // Element > 1
+  while (current != q) {
+    next = current->next;
+    if (delete) {
+      delete(current->content);
+    }
+    free(current);
+    current = next;
+  }
+
+  if (delete) {
+    delete(q->content);
+  }
+  free(q);
+}

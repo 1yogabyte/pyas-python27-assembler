@@ -256,9 +256,9 @@ int main ( int argc, char *argv[] ) {
 
   test_re_read_invalid();
 
-  // test_crochet();
+  test_crochet();
 
-  // test_crochet_invalid();
+  test_crochet_invalid();
 
   exit( EXIT_SUCCESS );
 }
