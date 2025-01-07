@@ -51,10 +51,18 @@ void chargroup_add_char(chargroup_t cg, char c);
 // (utile pour l'opérateur point ".")
 void chargroup_add_all_chars(chargroup_t cg);
 
+//ajouter plusieurs caractères à un chargroup à partir d'une chaîne de caractères
+//precondition cg != NULL et list != NULL
+void chargroup_add_list(chargroup_t cg, const char* list);
+
 // Retourne "vrai" (1) si le caractère c est dans le chargroup, "faux" (0) sinon
 // PRECONDITION cg != NULL
 // PRECONDITION : 0<=c
 int chargroup_has_char(chargroup_t cg, char c);
+
+//vérifie si tous les caractères de la liste sont dans le chargroup
+//retourne 1 si tous les caractères sont présents, 0 sinon
+int chargroup_has_list(chargroup_t cg, const char *list);
 
 // Allume l'opérateur spécifié
 // PRECONDITION cg != NULL
@@ -63,6 +71,15 @@ void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op);
 // Retourne l'opérateur activé dans le chargroup cg
 // PRECONDITION cg != NULL
 chargroup_operator_e chargroup_get_operator(chargroup_t cg);
+
+
+
+
+
+
+
+
+
 
 ////////
 // Fonctions callback pour le cas ou des chargroup

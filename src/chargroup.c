@@ -75,10 +75,32 @@ void chargroup_add_all_chars(chargroup_t cg) {
   }
 }
 
+void chargroup_add_list(chargroup_t cg, const char* list) {
+  assert(NULL != cg);
+  assert(NULL != list);
+  while (*list) {
+    chargroup_add_char(cg, *list);
+    list++;
+  }
+}
+
 int chargroup_has_char(chargroup_t cg, char c) {
   assert(NULL != cg);
   assert(c >= 0);
   return cg->set[(int)c];
+} 
+
+int chargroup_has_list(chargroup_t cg, const char *list) {
+    assert(NULL != cg);
+    assert(NULL != list);
+
+    while (*list) {
+        if (!chargroup_has_char(cg, *list)) {
+            return 0; //si un caractère n'est pas trouvé, retourne 0
+        }
+        list++; //avance au caractère suivant
+    }
+    return 1; //tous les caractères sont présents
 }
 
 void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op) {
