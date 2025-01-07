@@ -48,41 +48,6 @@ int re_match( char *regexp, char *source, char **end ) {
   return 0;
 }
 
-// list_t re_read(char* regexp_str) {
-//   if (NULL == regexp_str) {
-//     return NULL;
-//   }
-//   queue_t q = queue_new();
-//   chargroup_t cg = chargroup_new();
-//   for (int i = 0; regexp_str[i] != '\0'; i++) {
-//     if (regexp_str[i] == '.') {
-//       chargroup_add_all_chars(cg);
-//     } else if (regexp_str[i] == '*') {
-//       chargroup_set_operator(cg, OPERATOR_STAR);
-//     } else if (regexp_str[i] == '?') {
-//       chargroup_set_operator(cg, OPERATOR_QUESTION);
-//     } else if (regexp_str[i] == '+') {
-//       chargroup_set_operator(cg, OPERATOR_PLUS);
-//     } else {
-//       chargroup_add_char(cg, regexp_str[i]);
-//       if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
-//         i++; 
-//         if (regexp_str[i] == '*') {
-//           chargroup_set_operator(cg, OPERATOR_STAR);
-//         } else if (regexp_str[i] == '?') {
-//           chargroup_set_operator(cg, OPERATOR_QUESTION);
-//         } else if (regexp_str[i] == '+') {
-//           chargroup_set_operator(cg, OPERATOR_PLUS);
-//         }
-//       }
-//     }
-//     q = enqueue(q, cg);
-    
-//     cg = chargroup_new();
-//   }
-//   chargroup_delete_cb(cg); 
-//   return queue_to_list(q); 
-// }
 
 
 list_t re_read(char* regexp_str) {
@@ -152,15 +117,20 @@ list_t re_read(char* regexp_str) {
         }
       }
     } else {
-      chargroup_add_char(cg, regexp_str[i]);
-      if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
-        i++;
-        if (regexp_str[i] == '*') {
-          chargroup_set_operator(cg, OPERATOR_STAR);
-        } else if (regexp_str[i] == '?') {
-          chargroup_set_operator(cg, OPERATOR_QUESTION);
-        } else if (regexp_str[i] == '+') {
-          chargroup_set_operator(cg, OPERATOR_PLUS);
+      if (regexp_str[i] == ']') {
+        chargroup_delete_cb(cg);
+        return NULL;
+      } else {
+        chargroup_add_char(cg, regexp_str[i]);
+        if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
+          i++;
+          if (regexp_str[i] == '*') {
+            chargroup_set_operator(cg, OPERATOR_STAR);
+          } else if (regexp_str[i] == '?') {
+            chargroup_set_operator(cg, OPERATOR_QUESTION);
+          } else if (regexp_str[i] == '+') {
+            chargroup_set_operator(cg, OPERATOR_PLUS);
+          }
         }
       }
     }

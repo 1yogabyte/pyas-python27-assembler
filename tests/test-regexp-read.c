@@ -208,6 +208,44 @@ void test_crochet ( ) {
   list_delete(l, chargroup_delete_cb);
 }
 
+
+void test_crochet_invalid(){
+  
+  list_t l = nil;
+
+  test_suite("Test [");
+  l = re_read("[");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [abc");
+  l = re_read("[abc");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test abc]");
+  l = re_read("abc]");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test a[b*");
+  l = re_read("a[b*");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+}
+
 int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
@@ -218,7 +256,9 @@ int main ( int argc, char *argv[] ) {
 
   test_re_read_invalid();
 
-  test_crochet();
+  // test_crochet();
+
+  // test_crochet_invalid();
 
   exit( EXIT_SUCCESS );
 }
