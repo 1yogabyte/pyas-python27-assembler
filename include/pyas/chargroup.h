@@ -46,6 +46,12 @@ void chargroup_print(chargroup_t cg);
 // PRECONDITION : 0<=c
 void chargroup_add_char(chargroup_t cg, char c);
 
+// Ajoute les caractères de code ASCII c1 à c2 dans le chargroup cg
+// PRECONDITION cg != NULL
+// PRECONDITION : 0<=c1 et c2
+// PRECONDITION : c1<c2
+void chargroup_add_all_chars_between(chargroup_t cg, char c1, char c2) ;
+
 // Ajoute tous les caractères (ASCII 0 à 128) du chargroup cg
 // PRECONDITION cg != NULL
 // (utile pour l'opérateur point ".")
@@ -60,9 +66,16 @@ void chargroup_add_list(chargroup_t cg, const char* list);
 // PRECONDITION : 0<=c
 int chargroup_has_char(chargroup_t cg, char c);
 
+<<<<<<< Updated upstream
 //vérifie si tous les caractères de la liste sont dans le chargroup
 //retourne 1 si tous les caractères sont présents, 0 sinon
 int chargroup_has_list(chargroup_t cg, const char *list);
+=======
+// Retourne "vrai" (1) si les caractères de c1 à c2 sont dans le chargroup, "faux" (0) sinon
+// PRECONDITION cg != NULL
+// PRECONDITION : 0<=c1 et c2
+int chargroup_has_all_chars_between(chargroup_t cg, char c1, char c2);
+>>>>>>> Stashed changes
 
 // Allume l'opérateur spécifié
 // PRECONDITION cg != NULL

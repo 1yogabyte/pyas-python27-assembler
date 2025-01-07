@@ -132,7 +132,7 @@ list_t re_read(char* regexp_str) {
   }
   chargroup_delete_cb(cg);
   return queue_to_list(q);
-}
+
 
 void re_print(list_t regexp) {
   list_t l = regexp;
@@ -140,4 +140,5 @@ void re_print(list_t regexp) {
     chargroup_print( car(l) );
     l = cdr(l);
   }
+}
 }

@@ -11,7 +11,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <pyas/all.h>
+
 #include <pyas/chargroup.h>
 #include <unitest/unitest.h>
 
@@ -118,6 +118,23 @@ void chargroup_core() {
   chargroup_delete(cg_p);
   chargroup_delete(cg_list);
   chargroup_delete(cg_combo);
+
+
+  //test "c1-c2"
+  chargroup_t cg2 = NULL;
+
+  test_abort(chargroup_print(NULL), "Printing a NULL chargroup aborts");
+
+  cg2 = chargroup_new();
+  test_assert(NULL != cg2, "A new chargroup is not null");
+
+  chargroup_add_all_chars_between(cg2, 'a','f');
+  test_assert(chargroup_has_all_chars_between(cg2,'a','f'),"can set a succession of chars in a chargroup");
+  test_assert(!chargroup_has_all_chars_between(cg2,'h','j'),"can set a succession of chars in a chargroup");
+
+
+
+
 }
 
 

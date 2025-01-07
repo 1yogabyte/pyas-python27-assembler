@@ -68,6 +68,16 @@ void chargroup_add_char(chargroup_t cg, char c) {
   cg->set[(int)c] = 1;
 }
 
+void chargroup_add_all_chars_between(chargroup_t cg, char c1, char c2) {
+  assert(NULL != cg);
+  assert(c1 >= 0);
+  assert(c2 >= 0);
+  assert(c1<c2);
+
+  for (int i = (int)c1; i<=(int)c2; i++){
+    cg->set[i] = 1;}
+}
+
 void chargroup_add_all_chars(chargroup_t cg) {
   assert(NULL != cg);
   for (int i = 0; i < 128; i++) {
@@ -102,6 +112,21 @@ int chargroup_has_list(chargroup_t cg, const char *list) {
     }
     return 1; //tous les caractères sont présents
 }
+
+int chargroup_has_all_chars_between(chargroup_t cg, char c1, char c2) {
+  assert(NULL != cg);
+  assert(c1 >= 0);
+  assert(c2 >= 0);
+  assert(c1<c2);
+  int verif = 1;
+  for (int i = (int)c1; i<=(int)c2; i++){
+    if (cg->set[i] == 0){
+      verif = 0;
+    }
+  }
+  return verif;
+}
+  
 
 void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op) {
   assert(NULL != cg);
