@@ -23,6 +23,7 @@ typedef enum {
 struct chargroup {
   char set[128]; // ou char set[256] . Un tableau de booléen indexé par un caractère
   chargroup_operator_e operator; // Utilisation de l'énumération pour les opérateurs
+  int chapeau; //indique la présence d'un ^ (1) ou non (0 par défaut)
 };
 
 typedef struct chargroup * chargroup_t;
@@ -84,6 +85,20 @@ void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op);
 // Retourne l'opérateur activé dans le chargroup cg
 // PRECONDITION cg != NULL
 chargroup_operator_e chargroup_get_operator(chargroup_t cg);
+
+// Inverse les booléens de set du char s'il y a un ^
+// PRECONDITION cg != NULL
+void chargroup_inv(chargroup_t cg);
+
+// Ajoute un chapeau au chargroup
+// PRECONDITION cg != NULL
+chargroup_set_chapeau(chargroup_t cg, int chap);
+
+// Affiche la chargroup inversé, au format donné dans le sujet
+// Les caractères spéciaux (comme BELL, code ASCII 7)
+// seront affichés avec le symbole € (code ASCI 128)
+// PRECONDITION cg != NULL
+void chargroup_chapeau_print(chargroup_t cg);
 
 
 

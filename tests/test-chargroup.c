@@ -140,8 +140,10 @@ void chargroup_core() {
   chargroup_add_all_chars_between(cg2, 'a','f');
   test_assert(chargroup_has_all_chars_between(cg2,'a','f'),"can set a succession of chars in a chargroup");
   test_assert(!chargroup_has_all_chars_between(cg2,'h','j'),"can set a succession of chars in a chargroup");
-  
-  
+
+  test_oracle_start(stdout);
+  chargroup_print(cg2);
+  test_oracle_check("Printing a chargroup with a -", "One in \"abcdef\", one time.");
 
 
 
