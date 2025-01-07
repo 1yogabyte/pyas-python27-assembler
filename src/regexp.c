@@ -51,95 +51,87 @@ int re_match( char *regexp, char *source, char **end ) {
 
 
 list_t re_read(char* regexp_str) {
-  if (NULL == regexp_str) {
-    return NULL;
-  }
-  queue_t q = queue_new();
-  chargroup_t cg = chargroup_new();
-
-  if (regexp_str[0] == '*' || regexp_str[0] == '?' || regexp_str[0] == '+') {
-    chargroup_delete_cb(cg);
-    return NULL;
-  }
-
-  for (int i = 0; regexp_str[i] != '\0'; i++) {
-    if (regexp_str[i] == '\\') {
-      i++;
-      if (regexp_str[i] == '\0') {
-        chargroup_delete_cb(cg);
+    if (NULL == regexp_str) {
         return NULL;
-      }
-      chargroup_add_char(cg, regexp_str[i]);
-    } else if (regexp_str[i] == '.') {
-      chargroup_add_all_chars(cg);
-    } else if (regexp_str[i] == '*' || regexp_str[i] == '?' || regexp_str[i] == '+') {
-      if (i == 0 || regexp_str[i - 1] == '*' || regexp_str[i - 1] == '?' || regexp_str[i - 1] == '+') {
-        chargroup_delete_cb(cg);
-        return NULL;
-      }
-      if (regexp_str[i] == '*') {
-        chargroup_set_operator(cg, OPERATOR_STAR);
-      } else if (regexp_str[i] == '?') {
-        chargroup_set_operator(cg, OPERATOR_QUESTION);
-      } else if (regexp_str[i] == '+') {
-        chargroup_set_operator(cg, OPERATOR_PLUS);
-      }
-    } else if (regexp_str[i] == '[') {
-      i++;
-      while (regexp_str[i] != ']' && regexp_str[i] != '\0') {
-        if (regexp_str[i] == '\\') {
-          i++;
-          if (regexp_str[i] == '\0') {
-            chargroup_delete_cb(cg);
-            return NULL;
-          }
-          chargroup_add_char(cg, regexp_str[i]);
-        } else if (regexp_str[i + 1] == '-' && regexp_str[i + 2] != ']' && regexp_str[i + 2] != '\0') {
-          chargroup_add_all_chars_between(cg, regexp_str[i], regexp_str[i + 2]);
-          i += 2;
-        } else {
-          chargroup_add_char(cg, regexp_str[i]);
-        }
-        i++;
-      }
-      if (regexp_str[i] != ']') {
-        chargroup_delete_cb(cg);
-        return NULL;
-      }
-      if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
-        i++;
-        if (regexp_str[i] == '*') {
-          chargroup_set_operator(cg, OPERATOR_STAR);
-        } else if (regexp_str[i] == '?') {
-          chargroup_set_operator(cg, OPERATOR_QUESTION);
-        } else if (regexp_str[i] == '+') {
-          chargroup_set_operator(cg, OPERATOR_PLUS);
-        }
-      }
-    } else {
-      if (regexp_str[i] == ']') {
-        chargroup_delete_cb(cg);
-        return NULL;
-      } else {
-        chargroup_add_char(cg, regexp_str[i]);
-        if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
-          i++;
-          if (regexp_str[i] == '*') {
-            chargroup_set_operator(cg, OPERATOR_STAR);
-          } else if (regexp_str[i] == '?') {
-            chargroup_set_operator(cg, OPERATOR_QUESTION);
-          } else if (regexp_str[i] == '+') {
-            chargroup_set_operator(cg, OPERATOR_PLUS);
-          }
-        }
-      }
     }
-    q = enqueue(q, cg);
-    cg = chargroup_new();
-  }
-  chargroup_delete_cb(cg);
-  return queue_to_list(q);
+    queue_t q = queue_new();
+    chargroup_t cg = chargroup_new();
+
+    // Vérifier si l'expression commence par un opérateur
+    if (regexp_str[0] == '*' || regexp_str[0] == '?' || regexp_str[0] == '+') {
+        chargroup_delete_cb(cg);
+        return NULL;
+    }
+
+    for (int i = 0; regexp_str[i] != '\0'; i++) {
+      if(regexp_str[i] == '\\'){
+        i++;
+        if(regexp_str[i] == '\0'){
+          chargroup_delete_cb(cg);
+          return NULL;
+        }
+        chargroup_add_char(cg, regexp_str[i]);
+      }
+      else if (regexp_str[i] == '.') {
+            chargroup_add_all_chars(cg);
+        } else if (regexp_str[i] == '*' || regexp_str[i] == '?' || regexp_str[i] == '+') {
+            // Vérifier si un opérateur est utilisé seul ou suit un autre opérateur
+            if (i == 0 || regexp_str[i - 1] == '*' || regexp_str[i - 1] == '?' || regexp_str[i - 1] == '+') {
+                chargroup_delete_cb(cg);
+                return NULL;
+            }
+            if (regexp_str[i] == '*') {
+                chargroup_set_operator(cg, OPERATOR_STAR);
+            } else if (regexp_str[i] == '?') {
+                chargroup_set_operator(cg, OPERATOR_QUESTION);
+            } else if (regexp_str[i] == '+') {
+                chargroup_set_operator(cg, OPERATOR_PLUS);
+            }
+        } else if (regexp_str[i] == '[') {
+            // Gérer les groupes de caractères entre crochets
+            i++;  // Passer le crochet ouvrant
+            while (regexp_str[i] != ']' && regexp_str[i] != '\0') {
+                if (regexp_str[i + 1] == '-' && regexp_str[i + 2] != '\0' && regexp_str[i + 2] != ']') {
+                    // Gérer une plage comme [a-z]
+                    chargroup_add_all_chars_between(cg, regexp_str[i], regexp_str[i + 2]);
+                    i += 2;  // Avancer après la plage
+                } else {if (regexp_str[i+1]==  '\\' && regexp_str[i + 2] != '\0' && regexp_str[i + 2] != ']'){
+                    
+                    chargroup_add_char(cg, regexp_str[i]);}
+                    else {chargroup_add_char(cg, regexp_str[i]);}
+                }
+                i++;
+            }
+            if (regexp_str[i] != ']') {
+                fprintf(stderr, "Erreur : Crochet fermant manquant.\n");
+                chargroup_delete_cb(cg);
+                return NULL;
+            }
+        } else {
+            // Ajouter un caractère simple
+            chargroup_add_char(cg, regexp_str[i]);
+
+            // Vérifier si un opérateur suit le caractère
+            if (regexp_str[i + 1] == '*' || regexp_str[i + 1] == '?' || regexp_str[i + 1] == '+') {
+                i++;
+                if (regexp_str[i] == '*') {
+                    chargroup_set_operator(cg, OPERATOR_STAR);
+                } else if (regexp_str[i] == '?') {
+                    chargroup_set_operator(cg, OPERATOR_QUESTION);
+                } else if (regexp_str[i] == '+') {
+                    chargroup_set_operator(cg, OPERATOR_PLUS);
+                }
+            }
+        }
+        q = enqueue(q, cg);
+        cg = chargroup_new();  // Réinitialiser le groupe pour le prochain ensemble
+    }
+
+    chargroup_delete_cb(cg);  // Libérer le dernier groupe inutilisé
+    return queue_to_list(q);
 }
+
+
 
 void re_print(list_t regexp) {
   list_t l = regexp;

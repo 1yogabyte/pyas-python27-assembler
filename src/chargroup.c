@@ -20,6 +20,7 @@ chargroup_t chargroup_new() {
   }
   cg->operator = OPERATOR_NONE;
   return cg;
+  cg->chapeau = 0;
 }
 
 void chargroup_delete(chargroup_t cg) {
@@ -27,9 +28,22 @@ void chargroup_delete(chargroup_t cg) {
   free(cg);
 }
 
+void chargroup_inv(chargroup_t cg){
+  assert(NULL != cg);
+  if (cg->chapeau == 1)
+  {
+    for(int i =0; i<128; i++)
+    {
+      if(cg->set[i]==0) cg->set[i]==1;
+      else cg->set[i]==0;
+    }
+  }
+}
+
 void chargroup_print(chargroup_t cg) {
   assert(NULL != cg);
   printf("One in \"");
+
   for (int i = 0; i < 128; i++) {
     if (cg->set[i]) {
       if (isgraph(i)) {
@@ -61,6 +75,44 @@ void chargroup_print(chargroup_t cg) {
       break;
   }
 }
+
+
+void chargroup_chapeau_print(chargroup_t cg) {
+  assert(NULL != cg);
+  printf("One in \"");
+
+  for (int i = 0; i < 128; i++) {
+    if (cg->set[i]==0) {
+      if (isgraph(i)) {
+        printf("%c", i);
+      } else if (i == '\n') {
+        printf("\\n");
+      } else if (i == '\t') {
+        printf("\\t");
+      } else if (i == ' ') {
+        printf(" ");
+      } else {
+        printf("€");
+      }
+    }
+  }
+  printf("\", ");
+  switch (cg->operator) {
+    case OPERATOR_STAR:
+      printf("zero or more times.");
+      break;
+    case OPERATOR_QUESTION:
+      printf("zero or one time.");
+      break;
+    case OPERATOR_PLUS:
+      printf("one or more times.");
+      break;
+    default:
+      printf("one time.");
+      break;
+  }
+}
+
 
 void chargroup_add_char(chargroup_t cg, char c) {
   assert(NULL != cg);
@@ -126,7 +178,7 @@ int chargroup_has_all_chars_between(chargroup_t cg, char c1, char c2) {
   }
   return verif;
 }
-  
+
 
 void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op) {
   assert(NULL != cg);
@@ -136,6 +188,11 @@ void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op) {
 chargroup_operator_e chargroup_get_operator(chargroup_t cg) {
   assert(NULL != cg);
   return cg->operator;
+}
+
+chargroup_set_chapeau(chargroup_t cg, int chap){
+  assert(NULL != cg);
+  assert(chap == 0 || chap == 1);
 }
 
 int chargroup_delete_cb(void *cg) {

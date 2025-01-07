@@ -100,6 +100,11 @@ void chargroup_core() {
   chargroup_print(cg_list);
   test_oracle_check("Printing a chargroup with a list", "One in \"123abc\", one time.");
 
+  test_assert(chargroup_has_list(cg_list, "abc123"), "List fully contains 'abc123'");
+  test_assert(!chargroup_has_list(cg_list, "xyz"), "List does not contain 'xyz'");
+  test_assert(chargroup_has_list(cg_list, "1a"), "List contains '1a'");
+  test_assert(!chargroup_has_list(cg_list, "1x"), "List does not contain '1x'");
+
   //test for combinaison de crochet et operateur
   chargroup_t cg_combo = chargroup_new();
   chargroup_add_list(cg_combo, "xyz");
@@ -107,6 +112,10 @@ void chargroup_core() {
 
   test_assert(chargroup_has_char(cg_combo, 'x'), "Combo contains 'x'");
   test_assert(chargroup_has_char(cg_combo, 'z'), "Combo contains 'z'");
+  test_assert(chargroup_has_list(cg_combo, "xyz"), "List fully contains 'xyz'");
+  test_assert(!chargroup_has_list(cg_combo, "abc"), "List does not contain 'abc'");
+  test_assert(chargroup_has_list(cg_combo, "xz"), "List contains 'xz'");
+  test_assert(!chargroup_has_list(cg_combo, "1x"), "List does not contain '1x'");
   test_assert(chargroup_get_operator(cg_combo) == OPERATOR_PLUS, "Combo operator is +");
 
   test_oracle_start(stdout);
@@ -114,7 +123,7 @@ void chargroup_core() {
   test_oracle_check("Printing a chargroup with list and + operator", "One in \"xyz\", one or more times.");
 
   chargroup_delete(cg);
-  chargroup_delete(cg_q);
+  chargroup_delete(cg_q); 
   chargroup_delete(cg_p);
   chargroup_delete(cg_list);
   chargroup_delete(cg_combo);
@@ -132,6 +141,9 @@ void chargroup_core() {
   test_assert(chargroup_has_all_chars_between(cg2,'a','f'),"can set a succession of chars in a chargroup");
   test_assert(!chargroup_has_all_chars_between(cg2,'h','j'),"can set a succession of chars in a chargroup");
 
+  test_oracle_start(stdout);
+  chargroup_print(cg2);
+  test_oracle_check("Printing a chargroup with a -", "One in \"abcdef\", one time.");
 
 
 
