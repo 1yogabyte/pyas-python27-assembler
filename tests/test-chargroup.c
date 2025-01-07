@@ -88,10 +88,41 @@ void chargroup_core() {
   chargroup_print(cg_p);
   test_oracle_check("Printing a chargroup with + operator", "One in \"y\", one or more times.");
 
+  //test for chargroup_add_list and chargroup_has_list
+  chargroup_t cg_list = chargroup_new();
+  chargroup_add_list(cg_list, "abc123");
+  test_assert(chargroup_has_char(cg_list, 'a'), "List contains 'a'");
+  test_assert(chargroup_has_char(cg_list, 'b'), "List contains 'b'");
+  test_assert(chargroup_has_char(cg_list, '1'), "List contains '1'");
+  test_assert(!chargroup_has_char(cg_list, 'x'), "List does not contain 'x'");
+
+  test_oracle_start(stdout);
+  chargroup_print(cg_list);
+  test_oracle_check("Printing a chargroup with a list", "One in \"123abc\", one time.");
+
+  //test for combinaison de crochet et operateur
+  chargroup_t cg_combo = chargroup_new();
+  chargroup_add_list(cg_combo, "xyz");
+  chargroup_set_operator(cg_combo, OPERATOR_PLUS);
+
+  test_assert(chargroup_has_char(cg_combo, 'x'), "Combo contains 'x'");
+  test_assert(chargroup_has_char(cg_combo, 'z'), "Combo contains 'z'");
+  test_assert(chargroup_get_operator(cg_combo) == OPERATOR_PLUS, "Combo operator is +");
+
+  test_oracle_start(stdout);
+  chargroup_print(cg_combo);
+  test_oracle_check("Printing a chargroup with list and + operator", "One in \"xyz\", one or more times.");
+
   chargroup_delete(cg);
   chargroup_delete(cg_q);
   chargroup_delete(cg_p);
+  chargroup_delete(cg_list);
+  chargroup_delete(cg_combo);
 }
+
+
+
+
 
 int main(int argc, char *argv[]) {
   unit_test(argc, argv);
