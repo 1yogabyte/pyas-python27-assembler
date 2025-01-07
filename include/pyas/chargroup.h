@@ -85,7 +85,7 @@ chargroup_operator_e chargroup_get_operator(chargroup_t cg);
 
 // Inverse les booléens de set du char s'il y a un ^
 // PRECONDITION cg != NULL
-void chargroup_inv(chargroup_t cg);
+void chargroup_inverse(chargroup_t cg);
 
 // Ajoute un chapeau au chargroup
 // PRECONDITION cg != NULL

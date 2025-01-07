@@ -34,8 +34,9 @@ void chargroup_inverse(chargroup_t cg){
   {
     for(int i =0; i<128; i++)
     {
-      if(cg->set[i]==0) cg->set[i]=1;
-      else cg->set[i]=0;
+      /* if(cg->set[i]==0) cg->set[i]=1;
+      else cg->set[i]=0; */ //la meme chose
+      cg->set[i] = !cg->set[i];
     }
   }
 }
@@ -82,7 +83,7 @@ void chargroup_chapeau_print(chargroup_t cg) {
   printf("One in \"");
 
   for (int i = 0; i < 128; i++) {
-    if (cg->set[i]==0) {
+    if (cg->set[i] == 0){ //ou ?if (cg->chapeau == 1 && cg->set[i] == 0)
       if (isgraph(i)) {
         printf("%c", i);
       } else if (i == '\n') {
@@ -193,6 +194,7 @@ chargroup_operator_e chargroup_get_operator(chargroup_t cg) {
 void chargroup_set_chapeau(chargroup_t cg, int chap){
   assert(NULL != cg);
   assert(chap == 0 || chap == 1);
+  cg->chapeau = chap;
 }
 
 int chargroup_delete_cb(void *cg) {
