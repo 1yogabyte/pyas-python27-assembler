@@ -92,17 +92,23 @@ list_t re_read(char* regexp_str) {
   queue_t q = queue_new();
   chargroup_t cg = chargroup_new();
 
-  // Check if the expression starts with an operator
+
   if (regexp_str[0] == '*' || regexp_str[0] == '?' || regexp_str[0] == '+') {
     chargroup_delete_cb(cg);
     return NULL;
   }
 
   for (int i = 0; regexp_str[i] != '\0'; i++) {
-    if (regexp_str[i] == '.') {
+    if (regexp_str[i] == '\\') {
+      i++;
+      if (regexp_str[i] == '\0') {
+        chargroup_delete_cb(cg);
+        return NULL;
+      }
+      chargroup_add_char(cg, regexp_str[i]);
+    } else if (regexp_str[i] == '.') {
       chargroup_add_all_chars(cg);
     } else if (regexp_str[i] == '*' || regexp_str[i] == '?' || regexp_str[i] == '+') {
-      // Check if an operator is used alone or follows another operator
       if (i == 0 || regexp_str[i - 1] == '*' || regexp_str[i - 1] == '?' || regexp_str[i - 1] == '+') {
         chargroup_delete_cb(cg);
         return NULL;

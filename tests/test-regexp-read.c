@@ -30,9 +30,10 @@ void test_re_read_basic( ) {
 
     l = re_read("a");
     test_assert(!nilp(l) , "Liste n'est pas null");
+    test_assert(list_length(l) == 1 , "Liste a une longueur de 1");
     test_oracle_start( stdout );
     re_print(l);
-    test_oracle_check( "Can print a non-empty list", "One in \"a\", one time.");
+    test_oracle_check( "Print a", "One in \"a\", one time.");
     list_delete(l, chargroup_delete_cb);
 
 }
@@ -42,32 +43,64 @@ void test_re_read_single_chargroup( ) {
 
   list_t l = nil;
 
-  l = re_read("a*b");
+  test_suite("Test a*b");
+  char *regexp1 = "a*b";
+  l = re_read(regexp1);
   test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Can print a non-empty list", "One in \"a\", zero or more times.One in \"b\", one time.");
+  test_oracle_check( "Print a*b", "One in \"a\", zero or more times.One in \"b\", one time.");
   list_delete(l, chargroup_delete_cb);
 
-  l = re_read("a+b");
+  test_suite("Test a+b");
+  char *regexp2 = "a+b";
+  l = re_read(regexp2);
   test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Can print a non-empty list", "One in \"a\", one or more times.One in \"b\", one time.");
+  test_oracle_check( "Print a+b", "One in \"a\", one or more times.One in \"b\", one time.");
   list_delete(l, chargroup_delete_cb);
 
-  l = re_read("a?b");
+  test_suite("Test a?b");
+  char *regexp3 = "a?b";
+  l = re_read(regexp3);
   test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Can print a non-empty list", "One in \"a\", zero or one time.One in \"b\", one time.");
+  test_oracle_check( "Print a?b", "One in \"a\", zero or one time.One in \"b\", one time.");
   list_delete(l, chargroup_delete_cb);
 
-  l = re_read("a.b");
+  test_suite("Test a.b");
+  char *regexp4 = "a.b";
+  l = re_read(regexp4);
   test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 3 , "Liste a une longueur de 3");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Can print a non-empty list", "One in \"a\", one time.One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.One in \"b\", one time.");
+  test_oracle_check( "Print a.b", "One in \"a\", one time.One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.One in \"b\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test a*b.c*def");
+  char *regexp5 = "a*b.c*def";
+  l = re_read(regexp5);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 7 , "Liste a une longueur de 7");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print a*b.c*def", "One in \"a\", zero or more times.One in \"b\", one time.One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.One in \"c\", zero or more times.One in \"d\", one time.One in \"e\", one time.One in \"f\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test a*b\\.c\\*def");
+  char *regexp6 = "a*b\\.c\\*def";
+  l = re_read(regexp6);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 8 , "Liste a une longueur de 8");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print a*b\\.c\\*def", "One in \"a\", zero or more times.One in \"b\", one time.One in \".\", one time.One in \"c\", one time.One in \"*\", one time.One in \"d\", one time.One in \"e\", one time.One in \"f\", one time.");
   list_delete(l, chargroup_delete_cb);
 
 }
@@ -76,6 +109,7 @@ void test_re_read_invalid(){
 
   list_t l = nil;
 
+  test_suite("Test *a");
   l = re_read("*a");
   test_assert(nilp(l) , "Liste est null");
   test_oracle_start( stdout );
@@ -83,6 +117,7 @@ void test_re_read_invalid(){
   test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
+  test_suite("Test ?a");
   l = re_read("?a");
   test_assert(nilp(l) , "Liste est null");
   test_oracle_start( stdout );
@@ -90,6 +125,7 @@ void test_re_read_invalid(){
   test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
+  test_suite("Test a+?");
   l = re_read("a+?");
   test_assert(nilp(l) , "Liste est null");
   test_oracle_start( stdout );
@@ -97,6 +133,7 @@ void test_re_read_invalid(){
   test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
+  test_suite("Test +");
   l = re_read("+");
   test_assert(nilp(l) , "Liste est null");
   test_oracle_start( stdout );
