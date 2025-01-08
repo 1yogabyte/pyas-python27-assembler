@@ -91,6 +91,9 @@ void chargroup_inverse(chargroup_t cg);
 // PRECONDITION cg != NULL
 void chargroup_set_chapeau(chargroup_t cg, int chap);
 
+//affiche de chargroup quand on applique un chapeau
+void chargroup_chapeau_print(chargroup_t cg);
+
 
 
 
