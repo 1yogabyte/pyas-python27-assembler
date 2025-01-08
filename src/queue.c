@@ -12,10 +12,7 @@
 
 #include <pyas/all.h>
 
-struct link_t {
-  struct link_t *next;
-  void          *content;
-};
+/* la structure link_t a été dépalcée dans queue.h pour l'utiliser dans le test queue*/
 
 queue_t queue_new( void ) {
   return NULL;

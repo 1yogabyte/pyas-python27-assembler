@@ -14,7 +14,10 @@ extern "C" {
 #endif
 
 #include <pyas/list.h> /* list_t for queue_to_list */
-
+struct link_t {
+  struct link_t *next;
+  void          *content;
+};
   typedef struct link_t *queue_t;
 
   queue_t queue_new( void );
