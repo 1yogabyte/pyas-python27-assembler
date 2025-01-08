@@ -162,13 +162,13 @@ void chargroup_core() {
 
   chargroup_inverse(cg_chapeau); //inverser les caractères
   
-  for (int i = 0; i < 128; i++) {
+/*   for (int i = 0; i < 128; i++) {
     printf("Character %c (%d): %d\n", i, i, cg_chapeau->set[i]);
-  }
+  } */ //debug
 
   test_oracle_start(stdout);
   chargroup_chapeau_print(cg_chapeau);
-  test_oracle_check("After applying chapeau", "One in \"€€€€€€€€€\\t€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`{|}~€\", one time.");
+  test_oracle_check("After applying chapeau", "One not in \"\\nabcdefghijklmnopqrstuvwxyz\", one time.");
 
   //vérification des caractères exclus
   test_assert(!chargroup_has_char(cg_chapeau, 'a'), "'a' should not be in the set after inversion");
@@ -179,7 +179,7 @@ void chargroup_core() {
 
   chargroup_delete(cg_chapeau);
 
-  chargroup_delete(cg2);
+
 }
 
 

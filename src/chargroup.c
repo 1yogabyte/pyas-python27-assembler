@@ -82,7 +82,7 @@ void chargroup_print(chargroup_t cg) {
 
 void chargroup_chapeau_print(chargroup_t cg) {
   assert(NULL != cg);
-  printf("One in \"");
+  printf("One not in \"");
 
   for (int i = 0; i < 128; i++) {
     if (cg->set[i]==0) {
