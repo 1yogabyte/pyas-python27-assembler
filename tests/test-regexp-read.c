@@ -389,9 +389,5 @@ int main ( int argc, char *argv[] ) {
 
   test_cas_particuliers();
 
-  test_chapeau_complexe();
-
-  test_cas_particuliers();
-
   exit( EXIT_SUCCESS );
 }
