@@ -4,9 +4,9 @@
 #include <assert.h>
 #include <errno.h>
 
-#include <pyas/readdef.h>
+#include <pyas/readregexp.h>
 #include <pyas/list.h>
-
+#define STRLEN 1024
 
 
 //la création de regexp
@@ -44,4 +44,54 @@ void print_regexp(regexp_t e) {
   printf("the regexp is : \n");
   printf("  Type %s\n", e->type);
   printf("  Definition : %s\n", e->content);
+}
+/****** Fonction qui charge et traite le fichier texte contenant les définitions des expressions régulières *******/
+list_t load_and_process_regexp_file(const char *filename) {
+    FILE *file = NULL;
+    char line[1 + STRLEN];
+    list_t list = NULL;
+
+    printf("Chargement du fichier %s\n", filename);
+
+    file = fopen(filename, "rt");
+    if (!file) {
+        fprintf(stderr, "Erreur lors de la lecture du fichier %s : %s.\n", filename, strerror(errno));
+        return NULL;
+    }
+
+    while (fgets(line, STRLEN, file)) {
+        char type[1024];
+        char content[1024];
+        char *ptr = line;
+
+        // Extraction du type
+        ptr = strchr(ptr, '\t');
+        if (ptr) {
+            *ptr = '\0'; // Remplacer le tab par la fin de la chaîne
+            strcpy(type, line);
+            ptr++;
+        } else {
+            fprintf(stderr, "Impossible de récupérer le type.\n");
+            continue;
+        }
+
+        // Extraction du contenu
+        if (*ptr == '\0') {
+            fprintf(stderr, "Impossible de lire la définition.\n");
+            continue;
+        }
+        strcpy(content, ptr);
+
+        // Créer et ajouter l'expression régulière à la liste
+        regexp_t regexp = regexp_create(type, content);
+        if (!regexp) {
+            fprintf(stderr, "Erreur lors de la création de l'expression régulière.\n");
+            continue;
+        }
+
+        list = list_add_first((void*)regexp, list);
+    }
+
+    fclose(file);
+    return list;
 }
