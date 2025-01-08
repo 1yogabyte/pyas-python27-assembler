@@ -96,42 +96,7 @@ void chargroup_print(chargroup_t cg) {
   }
 }
 
-
-void chargroup_chapeau_print(chargroup_t cg) {
-  assert(NULL != cg);
-  printf("One not in \"");
-
-  for (int i = 0; i < 128; i++) {
-    if (cg->set[i]==0) {
-      if (isgraph(i)) {
-        printf("%c", i);
-      } else if (i == '\n') {
-        printf("\\n");
-      } else if (i == '\t') {
-        printf("\\t");
-      } else if (i == ' ') {
-        printf(" ");
-      } else {
-        printf("€");
-      }
-    }
-  }
-  printf("\", ");
-  switch (cg->operator) {
-    case OPERATOR_STAR:
-      printf("zero or more times.");
-      break;
-    case OPERATOR_QUESTION:
-      printf("zero or one time.");
-      break;
-    case OPERATOR_PLUS:
-      printf("one or more times.");
-      break;
-    default:
-      printf("one time.");
-      break;
-  }
-}
+   
 
 
 void chargroup_add_char(chargroup_t cg, char c) {
