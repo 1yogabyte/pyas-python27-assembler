@@ -1,7 +1,7 @@
 /**
  * @file test-list.c
  * @brief Driver for list of lexems.
- *
+ **
  * Tests unitaires pour les "listes de lexems"
  */
 
