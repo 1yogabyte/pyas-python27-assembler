@@ -19,8 +19,9 @@ chargroup_t chargroup_new() {
     exit(1);
   }
   cg->operator = OPERATOR_NONE;
-  return cg;
   cg->chapeau = 0;
+  return cg;
+
 }
 
 void chargroup_delete(chargroup_t cg) {
@@ -30,19 +31,20 @@ void chargroup_delete(chargroup_t cg) {
 
 void chargroup_inverse(chargroup_t cg){
   assert(NULL != cg);
-  if (cg->chapeau == 1)
-  {
-    for(int i =0; i<128; i++)
-    {
-      if(cg->set[i]==0) cg->set[i]=1;
-      else cg->set[i]=0;
+  if (cg->chapeau == 1) {
+    for (int i = 0; i < 128; i++) {
+      cg->set[i] = !cg->set[i];
     }
   }
 }
 
 void chargroup_print(chargroup_t cg) {
   assert(NULL != cg);
+  if (cg->chapeau) {
+    printf("One not in \"");
+  } else {
   printf("One in \"");
+  }
 
   for (int i = 0; i < 128; i++) {
     if (cg->set[i]) {
@@ -62,53 +64,16 @@ void chargroup_print(chargroup_t cg) {
   printf("\", ");
   switch (cg->operator) {
     case OPERATOR_STAR:
-      printf("zero or more times.");
+      printf("zero or more times.\n");
       break;
     case OPERATOR_QUESTION:
-      printf("zero or one time.");
+      printf("zero or one time.\n");
       break;
     case OPERATOR_PLUS:
-      printf("one or more times.");
+      printf("one or more times.\n");
       break;
     default:
-      printf("one time.");
-      break;
-  }
-}
-
-
-void chargroup_chapeau_print(chargroup_t cg) {
-  assert(NULL != cg);
-  printf("One in \"");
-
-  for (int i = 0; i < 128; i++) {
-    if (cg->set[i]==0) {
-      if (isgraph(i)) {
-        printf("%c", i);
-      } else if (i == '\n') {
-        printf("\\n");
-      } else if (i == '\t') {
-        printf("\\t");
-      } else if (i == ' ') {
-        printf(" ");
-      } else {
-        printf("€");
-      }
-    }
-  }
-  printf("\", ");
-  switch (cg->operator) {
-    case OPERATOR_STAR:
-      printf("zero or more times.");
-      break;
-    case OPERATOR_QUESTION:
-      printf("zero or one time.");
-      break;
-    case OPERATOR_PLUS:
-      printf("one or more times.");
-      break;
-    default:
-      printf("one time.");
+      printf("one time.\n");
       break;
   }
 }
@@ -193,6 +158,7 @@ chargroup_operator_e chargroup_get_operator(chargroup_t cg) {
 void chargroup_set_chapeau(chargroup_t cg, int chap){
   assert(NULL != cg);
   assert(chap == 0 || chap == 1);
+  cg->chapeau = chap;
 }
 
 int chargroup_delete_cb(void *cg) {

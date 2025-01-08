@@ -143,10 +143,9 @@ void chargroup_core() {
 
   test_oracle_start(stdout);
   chargroup_print(cg2);
-  test_oracle_check("Printing a chargroup with a -", "One in \"abcdef\", one time.");
+  test_oracle_check("Printing a chargroup with [a-f]", "One in \"abcdef\", one time.");
 
-
-
+  chargroup_delete(cg2);
 }
 
 

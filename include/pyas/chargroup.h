@@ -85,17 +85,13 @@ chargroup_operator_e chargroup_get_operator(chargroup_t cg);
 
 // Inverse les booléens de set du char s'il y a un ^
 // PRECONDITION cg != NULL
-void chargroup_inv(chargroup_t cg);
+void chargroup_inverse(chargroup_t cg);
 
 // Ajoute un chapeau au chargroup
 // PRECONDITION cg != NULL
 void chargroup_set_chapeau(chargroup_t cg, int chap);
 
-// Affiche la chargroup inversé, au format donné dans le sujet
-// Les caractères spéciaux (comme BELL, code ASCII 7)
-// seront affichés avec le symbole € (code ASCI 128)
-// PRECONDITION cg != NULL
-void chargroup_chapeau_print(chargroup_t cg);
+
 
 
 

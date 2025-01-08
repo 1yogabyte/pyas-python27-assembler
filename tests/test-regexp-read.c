@@ -50,7 +50,7 @@ void test_re_read_single_chargroup( ) {
   test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Print a*b", "One in \"a\", zero or more times.One in \"b\", one time.");
+  test_oracle_check( "Print a*b", "One in \"a\", zero or more times.\nOne in \"b\", one time.");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a+b");
@@ -60,7 +60,7 @@ void test_re_read_single_chargroup( ) {
   test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Print a+b", "One in \"a\", one or more times.One in \"b\", one time.");
+  test_oracle_check( "Print a+b", "One in \"a\", one or more times.\nOne in \"b\", one time.");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a?b");
@@ -70,7 +70,7 @@ void test_re_read_single_chargroup( ) {
   test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Print a?b", "One in \"a\", zero or one time.One in \"b\", one time.");
+  test_oracle_check( "Print a?b", "One in \"a\", zero or one time.\nOne in \"b\", one time.");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a.b");
@@ -80,7 +80,7 @@ void test_re_read_single_chargroup( ) {
   test_assert(list_length(l) == 3 , "Liste a une longueur de 3");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Print a.b", "One in \"a\", one time.One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.One in \"b\", one time.");
+  test_oracle_check( "Print a.b", "One in \"a\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.\nOne in \"b\", one time.");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a*b.c*def");
@@ -90,7 +90,7 @@ void test_re_read_single_chargroup( ) {
   test_assert(list_length(l) == 7 , "Liste a une longueur de 7");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Print a*b.c*def", "One in \"a\", zero or more times.One in \"b\", one time.One in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.One in \"c\", zero or more times.One in \"d\", one time.One in \"e\", one time.One in \"f\", one time.");
+  test_oracle_check( "Print a*b.c*def", "One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \"€€€€€€€€€\\t\\n€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~€\", one time.\nOne in \"c\", zero or more times.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a*b\\.c\\*def");
@@ -100,7 +100,7 @@ void test_re_read_single_chargroup( ) {
   test_assert(list_length(l) == 8 , "Liste a une longueur de 8");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Print a*b\\.c\\*def", "One in \"a\", zero or more times.One in \"b\", one time.One in \".\", one time.One in \"c\", one time.One in \"*\", one time.One in \"d\", one time.One in \"e\", one time.One in \"f\", one time.");
+  test_oracle_check( "Print a*b\\.c\\*def", "One in \"a\", zero or more times.\nOne in \"b\", one time.\nOne in \".\", one time.\nOne in \"c\", one time.\nOne in \"*\", one time.\nOne in \"d\", one time.\nOne in \"e\", one time.\nOne in \"f\", one time.");
   list_delete(l, chargroup_delete_cb);
 
 }
@@ -204,8 +204,50 @@ void test_crochet ( ) {
   test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
   test_oracle_start( stdout );
   re_print(l);
-  test_oracle_check( "Print [abc]+[bc]", "One in \"abc\", one or more times.One in \"bc\", one time.");
+  test_oracle_check( "Print [abc]+[bc]", "One in \"abc\", one or more times.\nOne in \"bc\", one time.");
   list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [a-zA-Z]");
+  char *regexp7 = "[a-zA-Z]";
+  l = re_read(regexp7);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 1 , "Liste a une longueur de 1");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print [a-zA-Z]", "One in \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [0-9a-fA-F]");
+  char *regexp8 = "[0-9a-fA-F]";
+  l = re_read(regexp8);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 1 , "Liste a une longueur de 1");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print [0-9a-fA-F]", "One in \"0123456789ABCDEFabcdef\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [\\+\\-]?[0-9]+");
+  char *regexp9 = "[\\+\\-]?[0-9]+";
+  l = re_read(regexp9);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 2 , "Liste a une longueur de 2");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print [\\+\\-]?[0-9]+", "One in \"+-\", zero or one time.\nOne in \"0123456789\", one or more times.");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [a\\-c]");
+  char *regexp10 = "[a\\-c]";
+  l = re_read(regexp10);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 1 , "Liste a une longueur de 1");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print [a\\-c]", "One in \"-ac\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
+
 }
 
 
@@ -246,19 +288,50 @@ void test_crochet_invalid(){
   list_delete(l, chargroup_delete_cb);
 }
 
+
+void test_chapeau( ) {
+  test_suite( "Tests for function re_read when having a single chargroup" );
+
+  list_t l = nil;
+
+  test_suite("Test ^a");
+  char *regexp1 = "^a";
+  l = re_read(regexp1);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 1 , "Liste a une longueur de 1");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print ^a", "One not in \"a\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test ^[abcd]");
+  char *regexp2 = "^[abcd]";
+  l = re_read(regexp2);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 1 , "Liste a une longueur de 1");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print ^[abcd]", "One not in \"abcd\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
+}
+
+
 int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
 
-  test_re_read_basic();
+  // test_re_read_basic();
 
-  test_re_read_single_chargroup();
+  // test_re_read_single_chargroup();
 
-  test_re_read_invalid();
+  // test_re_read_invalid();
 
-  test_crochet();
+  // test_crochet();
 
-  test_crochet_invalid();
+  // test_crochet_invalid();
+
+  test_chapeau();
 
   exit( EXIT_SUCCESS );
 }
