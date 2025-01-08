@@ -158,11 +158,6 @@ list_t re_read(char* regexp_str) {
         chargroup_inverse(cg);
         if (is_operator(regexp_str[i + 1])) {
           i++;
-          handle_operator(regexp_str[i], cg);
-        }
-
-        if (is_operator(regexp_str[i + 1])) {
-          i++;
           handle_operator(regexp_str[i],cg);}
       }
       else {
