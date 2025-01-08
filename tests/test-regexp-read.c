@@ -314,6 +314,17 @@ void test_chapeau( ) {
   test_oracle_check( "Print ^[abcd]", "One not in \"abcd\", one time.");
   list_delete(l, chargroup_delete_cb);
 
+
+  test_suite("Test ^[a-c]");
+  char *regexp3 = "^[a-c]";
+  l = re_read(regexp3);
+  test_assert(!nilp(l) , "Liste n'est pas null");
+  test_assert(list_length(l) == 1 , "Liste a une longueur de 1");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check( "Print ^[a-c]", "One not in \"abc\", one time.");
+  list_delete(l, chargroup_delete_cb);
+
 }
 
 
@@ -321,15 +332,15 @@ int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
 
-  // test_re_read_basic();
+  test_re_read_basic();
 
-  // test_re_read_single_chargroup();
+  test_re_read_single_chargroup();
 
-  // test_re_read_invalid();
+  test_re_read_invalid();
 
-  // test_crochet();
+  test_crochet();
 
-  // test_crochet_invalid();
+  test_crochet_invalid();
 
   test_chapeau();
 

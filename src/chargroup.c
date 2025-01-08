@@ -33,7 +33,6 @@ void chargroup_inverse(chargroup_t cg){
   assert(NULL != cg);
   if (cg->chapeau == 1) {
     for (int i = 0; i < 128; i++) {
-      /* cg->set[i] = !cg->set[i]; */ //la meme chose
       cg->set[i] = !cg->set[i];
     }
   }
@@ -41,27 +40,45 @@ void chargroup_inverse(chargroup_t cg){
 
 void chargroup_print(chargroup_t cg) {
   assert(NULL != cg);
-  if (cg->chapeau) {
-    printf("One not in \"");
-  } else {
-  printf("One in \"");
-  }
+  if(cg->chapeau == 1){
+     printf("One not in \"");
 
-  for (int i = 0; i < 128; i++) {
-    if (cg->set[i]) {
-      if (isgraph(i)) {
-        printf("%c", i);
-      } else if (i == '\n') {
-        printf("\\n");
-      } else if (i == '\t') {
-        printf("\\t");
-      } else if (i == ' ') {
-        printf(" ");
-      } else {
-        printf("€");
+    for (int i = 0; i < 128; i++) {
+      if (cg->set[i]==0) {
+        if (isgraph(i)) {
+          printf("%c", i);
+        } else if (i == '\n') {
+          printf("\\n");
+        } else if (i == '\t') {
+          printf("\\t");
+        } else if (i == ' ') {
+          printf(" ");
+        } else {
+          printf("€");
+        }
+      }
+    }  
+  }
+  else {
+    printf("One in \"");
+
+    for (int i = 0; i < 128; i++) {
+      if (cg->set[i]) {
+        if (isgraph(i)) {
+          printf("%c", i);
+        } else if (i == '\n') {
+          printf("\\n");
+        } else if (i == '\t') {
+          printf("\\t");
+        } else if (i == ' ') {
+          printf(" ");
+        } else {
+          printf("€");
+        }
       }
     }
   }
+
   printf("\", ");
   switch (cg->operator) {
     case OPERATOR_STAR:
@@ -74,47 +91,12 @@ void chargroup_print(chargroup_t cg) {
       printf("one or more times.\n");
       break;
     default:
-      printf("one time.");
+      printf("one time.\n");
       break;
   }
 }
 
 
-void chargroup_chapeau_print(chargroup_t cg) {
-  assert(NULL != cg);
-  printf("One in \"");
-
-  for (int i = 0; i < 128; i++) {
-    if (cg->set[i]==0) {
-      if (isgraph(i)) {
-        printf("%c", i);
-      } else if (i == '\n') {
-        printf("\\n");
-      } else if (i == '\t') {
-        printf("\\t");
-      } else if (i == ' ') {
-        printf(" ");
-      } else {
-        printf("€");
-      }
-    }
-  }
-  printf("\", ");
-  switch (cg->operator) {
-    case OPERATOR_STAR:
-      printf("zero or more times.");
-      break;
-    case OPERATOR_QUESTION:
-      printf("zero or one time.");
-      break;
-    case OPERATOR_PLUS:
-      printf("one or more times.");
-      break;
-    default:
-      printf("one time.");
-      break;
-  }
-}
 
 
 void chargroup_add_char(chargroup_t cg, char c) {

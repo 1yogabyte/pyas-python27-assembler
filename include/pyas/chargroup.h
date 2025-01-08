@@ -96,12 +96,6 @@ void chargroup_set_chapeau(chargroup_t cg, int chap);
 
 
 
-
-
-
-
-
-
 ////////
 // Fonctions callback pour le cas ou des chargroup
 // sont placés dans des listes chaînées génériques

@@ -155,11 +155,14 @@ list_t re_read(char* regexp_str) {
           chargroup_set_chapeau(cg, 1);
           chargroup_add_char(cg, regexp_str[i]);
         }
+        chargroup_inverse(cg);
       }
-      chargroup_add_char(cg, regexp_str[i]);
-      if (is_operator(regexp_str[i + 1])) {
-        i++;
-        handle_operator(regexp_str[i], cg);
+      else {
+        chargroup_add_char(cg, regexp_str[i]);
+        if (is_operator(regexp_str[i + 1])) {
+          i++;
+          handle_operator(regexp_str[i], cg);
+        }
       }
     }
     q = enqueue(q, cg);

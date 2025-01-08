@@ -168,7 +168,7 @@ void chargroup_core() {
 
   test_oracle_start(stdout);
   chargroup_chapeau_print(cg_chapeau);
-  test_oracle_check("After applying chapeau", "One in \"€€€€€€€€€\\t€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`{|}~€\", one time.");
+  test_oracle_check("After applying chapeau", "One not in \"\\nabcdefghijklmnopqrstuvwxyz\", one time.");
 
   //vérification des caractères exclus
   test_assert(!chargroup_has_char(cg_chapeau, 'a'), "'a' should not be in the set after inversion");
@@ -178,8 +178,6 @@ void chargroup_core() {
   test_assert(chargroup_has_char(cg_chapeau, ' '), "' ' (space) should be in the set after inversion");
 
   chargroup_delete(cg_chapeau);
-
-  chargroup_delete(cg2);
 }
 
 
