@@ -1,4 +1,4 @@
-/**
+/***
  * @file chargroup.c
  * @brief manipulation des groupes de caractères
  */
