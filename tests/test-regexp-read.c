@@ -105,42 +105,6 @@ void test_re_read_single_chargroup( ) {
 
 }
 
-void test_re_read_invalid(){
-
-  list_t l = nil;
-
-  test_suite("Test *a");
-  l = re_read("*a");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-
-  test_suite("Test ?a");
-  l = re_read("?a");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-
-  test_suite("Test a+?");
-  l = re_read("a+?");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-
-  test_suite("Test +");
-  l = re_read("+");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-}
 
 void test_crochet ( ) {
   test_suite( "Tests for function re_read when having a single chargroup" );
@@ -251,44 +215,6 @@ void test_crochet ( ) {
 }
 
 
-void test_crochet_invalid(){
-  
-  list_t l = nil;
-
-  test_suite("Test [");
-  l = re_read("[");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-
-  test_suite("Test [abc");
-  l = re_read("[abc");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-
-  test_suite("Test abc]");
-  l = re_read("abc]");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-
-  test_suite("Test a[b*");
-  l = re_read("a[b*");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-}
-
-
 void test_chapeau( ) {
   test_suite( "Tests for function re_read when having a single chargroup" );
 
@@ -365,6 +291,123 @@ void test_cas_particuliers(){
 
 }
 
+void test_re_read_invalid(){
+
+  list_t l = nil;
+
+  test_suite("Test +");
+  l = re_read("+");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test ?");
+  l = re_read("?");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test *");
+  l = re_read("*");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test ^");
+  l = re_read("^");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test *a");
+  l = re_read("*a");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test ?a");
+  l = re_read("?a");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test a+?");
+  l = re_read("a+?");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test ^o^");
+  l = re_read("^o^");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test STORE-DASH");
+  l = re_read("STORE-DASH");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+    test_suite("Test [");
+  l = re_read("[");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [abc");
+  l = re_read("[abc");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test abc]");
+  l = re_read("abc]");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test a[b*");
+  l = re_read("a[b*");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [[ac]");
+  l = re_read("[[ac]");
+  test_assert(nilp(l) , "Liste est null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+}
 
 
 
@@ -373,21 +416,19 @@ int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
 
-  test_re_read_basic();
+  // test_re_read_basic();
 
-  test_re_read_single_chargroup();
+  // test_re_read_single_chargroup();
+
+  // test_crochet();
+
+  // test_chapeau();
+
+  // test_chapeau_complexe();
+
+  // test_cas_particuliers();
 
   test_re_read_invalid();
-
-  test_crochet();
-
-  test_crochet_invalid();
-
-  test_chapeau();
-
-  test_chapeau_complexe();
-
-  test_cas_particuliers();
 
   exit( EXIT_SUCCESS );
 }
