@@ -8,10 +8,7 @@
 #include <pyas/list.h>
 
 
-struct regexp {
-  char type[30];      // Type de l'expression régulière .
-  char content[30];   // Contenu de l'expression régulière.
-};
+
 //la création de regexp
 
 regexp_t regexp_create(const char *type, const char *content) {
