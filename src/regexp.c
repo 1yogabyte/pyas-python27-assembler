@@ -10,43 +10,59 @@
 #include <stdio.h>
 #include <pyas/all.h>
 
+static int re_match_zero_or_more(char c, char *regexp, char *source, char **end) {
+    char *t = source;
 
-static int re_match_zero_or_more( char c, char *regexp, char *source , char **end ) {
-  char *t = source;
+    while ('\0' != *t && (*t == c || '.' == c)) t++;
 
-  while ( '\0' != *t && ( *t == c || '.' == c ) ) t++;
+    do {
+        if (re_match(regexp, t, end)) return 1;
+    } while (t-- > source);
 
-  do {
-    if ( re_match( regexp, t, end ) ) return 1;
-  } while ( t-- > source );
-
-  if ( end ) *end = source;
-  return 0;
-}
-
-int re_match( char *regexp, char *source, char **end ) {
-
-  if ( NULL == source ) {
-    if ( end ) *end = source;
+    if (end) *end = source;
     return 0;
-  }
-
-  if ( NULL == regexp || '\0' == regexp[ 0 ] ) {
-    if ( end ) *end = source;
-    return 1;
-  }
-  if ( '*' == regexp[ 1 ] ) {
-    return re_match_zero_or_more( regexp[ 0 ], regexp+2, source, end);
-  }
-
-  if (   '\0' != *source &&
-       ( '.'  == regexp[ 0 ] || *source == regexp[ 0 ] ) ) {
-    return re_match( regexp+1, source+1, end );
-  }
-
-  if ( end ) *end = source;
-  return 0;
 }
+
+static int re_match_one_or_more(char c, char *regexp, char *source, char **end) {
+    if ('\0' == *source || (*source != c && '.' != c)) {
+        if (end) *end = source;
+        return 0;
+    }
+    return re_match_zero_or_more(c, regexp, source + 1, end);
+}
+
+static int re_match_zero_or_one(char c, char *regexp, char *source, char **end) {
+    if (*source == c || '.' == c) {
+        return re_match(regexp, source + 1, end) || re_match(regexp, source, end);
+    }
+    return re_match(regexp, source, end);
+}
+
+int re_match(char *regexp, char *source, char **end) {
+    if (NULL == source) {
+        if (end) *end = source;
+        return 0;
+    }
+
+    if (NULL == regexp || '\0' == regexp[0]) {
+        if (end) *end = source;
+        return 1;
+    }
+
+    // Gestion des opérateurs spéciaux
+    if ('*' == regexp[1]) return re_match_zero_or_more(regexp[0], regexp + 2, source, end);
+    if ('+' == regexp[1]) return re_match_one_or_more(regexp[0], regexp + 2, source, end);
+    if ('?' == regexp[1]) return re_match_zero_or_one(regexp[0], regexp + 2, source, end);
+
+    // Correspondance de caractère exact ou joker ('.')
+    if ('\0' != *source && ('.' == regexp[0] || *source == regexp[0])) {
+        return re_match(regexp + 1, source + 1, end);
+    }
+
+    if (end) *end = source;
+    return 0;
+}
+
 
 
 
