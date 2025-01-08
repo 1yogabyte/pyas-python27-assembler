@@ -6,7 +6,7 @@
 
 #include <pyas/readregexp.h>
 #include <pyas/list.h>
-
+#define STRLEN 1024
 
 
 //la création de regexp
@@ -89,7 +89,7 @@ list_t load_and_process_regexp_file(const char *filename) {
             continue;
         }
 
-        list = list_add_first(list, regexp);
+        list = list_add_first((void*)regexp, list);
     }
 
     fclose(file);
