@@ -332,7 +332,7 @@ void test_chapeau_complexe (){
   list_t l = nil;
 
   test_suite("Test ^[a-f\\-q-w\\+]+q^t*[x]");
-  char *regexp4 = "^[a-f\\-q-w\\+]+q^t[x]";
+  char *regexp4 = "^[a-f\\-q-w\\+]+q^t*[x]";
   l = re_read(regexp4);
   test_assert(!nilp(l) , "Liste n'est pas null");
   test_assert(list_length(l) == 4 , "Liste a une longueur de 4");
@@ -366,60 +366,24 @@ void test_cas_particuliers(){
 }
 
 
-void test_chapeau_complexe (){
 
-  list_t l = nil;
-
-  test_suite("Test ^[a-f\\-q-w\\+]+q^t*[x]");
-  char *regexp4 = "^[a-f\\-q-w\\+]+q^t*[x]";
-  l = re_read(regexp4);
-  test_assert(!nilp(l) , "Liste n'est pas null");
-  test_assert(list_length(l) == 4 , "Liste a une longueur de 4");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check( "Print ^[a-f\\-q-w\\+]+q^t*[x]", "One not in \"+-abcdefqrstuvw\", one or more times.\nOne in \"q\", one time.\nOne not in \"t\", zero or more times.\nOne in \"x\", one time.");
-  list_delete(l, chargroup_delete_cb);
-
-}
-
-void test_cas_particuliers(){
-
-  list_t l = nil;
-
-  test_suite("Test [abc]d-g]");
-  l = re_read("[abc]d-g]");
-  test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
-  list_delete(l, chargroup_delete_cb);
-
-  test_suite("Test a\\*");
-  l = re_read("a\\*");
-  test_assert(!nilp(l) , "Liste est not null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print a\\*", "One in \"a\", one time.\nOne in \"*\", one time.");
-  list_delete(l, chargroup_delete_cb);
-
-}
 
 
 int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
 
-  // test_re_read_basic();
+  test_re_read_basic();
 
-  // test_re_read_single_chargroup();
+  test_re_read_single_chargroup();
 
-  // test_re_read_invalid();
+  test_re_read_invalid();
 
-  // test_crochet();
+  test_crochet();
 
-  // test_crochet_invalid();
+  test_crochet_invalid();
 
-  // test_chapeau();
+  test_chapeau();
 
   test_chapeau_complexe();
 
