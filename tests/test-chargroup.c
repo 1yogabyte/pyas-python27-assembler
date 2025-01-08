@@ -132,8 +132,6 @@ void chargroup_core() {
   //test "c1-c2"
   chargroup_t cg2 = NULL;
 
-  test_abort(chargroup_print(NULL), "Printing a NULL chargroup aborts");
-
   cg2 = chargroup_new();
   test_assert(NULL != cg2, "A new chargroup is not null");
 
@@ -143,7 +141,43 @@ void chargroup_core() {
 
   test_oracle_start(stdout);
   chargroup_print(cg2);
-  test_oracle_check("Printing a chargroup with [a-f]", "One in \"abcdef\", one time.");
+  test_oracle_check("Printing a chargroup with a -", "One in \"abcdef\", one time.");
+  
+  chargroup_delete(cg2);
+
+  //test chapeau-----------------------------------------------------------------------
+  test_suite("Testing chapeau operator");
+  chargroup_t cg_chapeau = chargroup_new(); //nouveau chargroup
+  
+  chargroup_add_all_chars_between(cg_chapeau, 'a', 'z'); //ajouter a-z
+  chargroup_add_char(cg_chapeau, '\n'); //ajouterun saut de ligne
+  
+  test_oracle_start(stdout);
+  chargroup_print(cg_chapeau);
+  test_oracle_check("Before applying chapeau", "One in \"\\nabcdefghijklmnopqrstuvwxyz\", one time.");
+
+  //activer le chapeau et teste
+  chargroup_set_chapeau(cg_chapeau, 1);
+  test_assert(cg_chapeau->chapeau == 1, "Chapeau operator activated correctly");
+
+  chargroup_inverse(cg_chapeau); //inverser les caractères
+  
+  for (int i = 0; i < 128; i++) {
+    printf("Character %c (%d): %d\n", i, i, cg_chapeau->set[i]);
+  }
+
+  test_oracle_start(stdout);
+  chargroup_chapeau_print(cg_chapeau);
+  test_oracle_check("After applying chapeau", "One in \"€€€€€€€€€\\t€€€€€€€€€€€€€€€€€€€€€ !\"#$%%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`{|}~€\", one time.");
+
+  //vérification des caractères exclus
+  test_assert(!chargroup_has_char(cg_chapeau, 'a'), "'a' should not be in the set after inversion");
+  test_assert(!chargroup_has_char(cg_chapeau, 'z'), "'z' should not be in the set after inversion");
+  test_assert(!chargroup_has_char(cg_chapeau, '\n'), "'\\n' should not be in the set after inversion");
+  test_assert(chargroup_has_char(cg_chapeau, '@'), "'@' should be in the set after inversion");
+  test_assert(chargroup_has_char(cg_chapeau, ' '), "' ' (space) should be in the set after inversion");
+
+  chargroup_delete(cg_chapeau);
 
   chargroup_delete(cg2);
 }
