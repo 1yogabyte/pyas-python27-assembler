@@ -19,7 +19,7 @@ void core_test_lexem() {
     
     test_assert(lex != NULL, "lexem_new creates a valid lexem");
 
-    lexem_delete(lex);
+    lexem_delete(lex);  
 
 }
 
