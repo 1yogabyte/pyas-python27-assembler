@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#include <pyas/regexp.h>
+#include <pyas/all.h>
 
 int main ( int argc, char *argv[] ) { 
   char     *end = NULL; 
@@ -31,6 +31,8 @@ int main ( int argc, char *argv[] ) {
   else {
     printf( "The start of '%s' is *NOT* in %s.\n", argv[2], argv[ 1 ] );
   }
+
+  list_delete(re, chargroup_delete_cb); // Free the list after use
 
   exit( EXIT_SUCCESS );
 }
