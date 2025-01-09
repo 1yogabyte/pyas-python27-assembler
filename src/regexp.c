@@ -10,7 +10,20 @@
 #include <stdio.h>
 #include <pyas/all.h>
 
-static int re_match_zero_or_more(char c, list_t regexp, char *source, char **end) {
+static int re_match_zero_or_more(chargroup_t cg, list_t regexp, char *source, char **end) {
+    char *t = source;
+
+    while ('\0' != *t && (chargroup_has_char(cg, *t) || chargroup_has_char(cg, '.'))) t++; //tant que l'on est pas arriver à la fin de la chaine source et que ça match 
+
+    do {
+        if (re_match(regexp, t, end)) return 1;
+    } while (t-- > source);
+
+    if (end) *end = source;
+    return 0;
+}
+/* Fonction initiale 
+static int re_match_zero_or_more(char c, char *regexp, char *source, char **end) {
     char *t = source;
 
     while ('\0' != *t && (*t == c || '.' == c)) t++;
@@ -22,26 +35,45 @@ static int re_match_zero_or_more(char c, list_t regexp, char *source, char **end
     if (end) *end = source;
     return 0;
 }
+*/
+static int re_match_one_or_more(chargroup_t cg, list_t regexp, char *source, char **end) {
+    if ('\0' == *source || (!chargroup_has_char(cg,*source) && !chargroup_has_char(cg,'.'))) {
+        if (end) *end = source;
+        return 0;
+    }
+    return re_match_zero_or_more(cg, regexp, source + 1, end);
+}
 
-static int re_match_one_or_more(char c, list_t regexp, char *source, char **end) {
+/* Fonction initiale 
+static int re_match_one_or_more(char c, char *regexp, char *source, char **end) {
     if ('\0' == *source || (*source != c && '.' != c)) {
         if (end) *end = source;
         return 0;
     }
     return re_match_zero_or_more(c, regexp, source + 1, end);
 }
+*/
 
-static int re_match_zero_or_one(char c, list_t regexp, char *source, char **end) {
-    if (*source == c || '.' == c) {
+static int re_match_zero_or_one(chargroup_t cg, list_t regexp, char *source, char **end) {
+    if (chargroup_has_char(cg,*source)|| chargroup_has_char(cg,'.')) {
         return re_match(regexp, source + 1, end) || re_match(regexp, source, end);
     }
     return re_match(regexp, source, end);
 }
 
+/* Fonction initiale
+static int re_match_zero_or_one(char c, char *regexp, char *source, char **end) {
+    if (*source == c || '.' == c) {
+        return re_match(regexp, source + 1, end) || re_match(regexp, source, end);
+    }
+    return re_match(regexp, source, end);
+}
+*/
+
 int re_match(list_t regexp, char *source, char **end) {
 
-  void * tmp = list_first(regexp);
-  chargroup_t cg = (chargroup_t) tmp;
+  void * tmp = list_first(regexp); //on prend le 1er element de l'expression régulière
+  chargroup_t cg = (chargroup_t) tmp; //on le convertit en type chargroup_t (pointeur chargroup)
 
     if (NULL == source) {
         if (end) *end = source;
@@ -57,13 +89,13 @@ int re_match(list_t regexp, char *source, char **end) {
     tmp = tmp+1;
     chargroup_t cg_next = (chargroup_t) tmp;
     // Gestion des opérateurs spéciaux
-    if (chargroup_get_operator(cg) == OPERATOR_STAR) return re_match_zero_or_more(&cg, cg_next, source, end);
-    if (chargroup_get_operator(cg) == OPERATOR_PLUS) return re_match_one_or_more(&cg, cg_next,source, end);
-    if (chargroup_get_operator(cg) == OPERATOR_QUESTION) return re_match_zero_or_one(&cg, cg_next, source, end);
+    if (chargroup_get_operator(cg) == OPERATOR_STAR) return re_match_zero_or_more(cg, (list_t)cg_next, source, end);
+    if (chargroup_get_operator(cg) == OPERATOR_PLUS) return re_match_one_or_more(cg, (list_t)cg_next,source, end);
+    if (chargroup_get_operator(cg) == OPERATOR_QUESTION) return re_match_zero_or_one(cg, (list_t)cg_next, source, end);
 
     // Correspondance de caractère exact ou joker ('.')
     if ('\0' != *source && (chargroup_has_char(cg,'.') || chargroup_has_char(cg,*source) )) {
-        return re_match(cg_next, source + 1, end);
+        return re_match((list_t)cg_next, source + 1, end);
     }
 
     if (end) *end = source;
