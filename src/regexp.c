@@ -70,10 +70,16 @@ static int handle_bracket_expression(char *regexp_str, int *i, chargroup_t cg) {
       if (!handle_escape_sequence(regexp_str, i, cg)) {
         return 0;
       }
-    } else if (regexp_str[*i + 1] == '-' && regexp_str[*i + 2] != '\0' && regexp_str[*i + 2] != ']') {
+    } 
+    if (regexp_str[*i] == '[') {
+      fprintf(stderr, "Erreur : invalid expression.\n");
+      return 0;
+    }
+    else if (regexp_str[*i + 1] == '-' && regexp_str[*i + 2] != '\0' && regexp_str[*i + 2] != ']') {
       chargroup_add_all_chars_between(cg, regexp_str[*i], regexp_str[*i + 2]);
       (*i) += 2;
-    } else {
+    } 
+    else {
       chargroup_add_char(cg, regexp_str[*i]);
     }
     (*i)++;
@@ -111,9 +117,17 @@ list_t re_read(char* regexp_str) {
         queue_delete(q, chargroup_delete_cb);
         return NULL;
       }
-    } else if (regexp_str[i] == '.') {
-      chargroup_add_all_chars(cg);
     } 
+    else if (regexp_str[i] == '.') {
+      chargroup_add_all_chars(cg);
+    }
+    else if (regexp_str[i] == '-' ) {
+      fprintf(stderr, "Erreur : invalid expression.\n");
+      chargroup_delete_cb(cg);
+      queue_delete(q, chargroup_delete_cb);
+      return NULL;
+    }
+
     else if (is_operator(regexp_str[i])) {
       if (i == 0 || is_operator(regexp_str[i - 1])) {
         chargroup_delete_cb(cg);
@@ -121,7 +135,8 @@ list_t re_read(char* regexp_str) {
         return NULL;
       }
       handle_operator(regexp_str[i], cg);
-    } else if (regexp_str[i] == '[') {
+    } 
+    else if (regexp_str[i] == '[') {
       if (!handle_bracket_expression(regexp_str, &i, cg)) {
         fprintf(stderr, "Erreur : Crochet fermant manquant.\n");
         chargroup_delete_cb(cg);
@@ -132,7 +147,8 @@ list_t re_read(char* regexp_str) {
         i++;
         handle_operator(regexp_str[i], cg);
       }
-    } else if (regexp_str[i] == ']') {
+    } 
+    else if (regexp_str[i] == ']') {
       fprintf(stderr, "Erreur : Crochet fermant sans crochet ouvrant.\n");
       chargroup_delete_cb(cg);
       queue_delete(q, chargroup_delete_cb);
@@ -140,6 +156,12 @@ list_t re_read(char* regexp_str) {
     }
     else {
       if (regexp_str[i] == '^') {
+        if(regexp_str[i + 1] == '\0') {
+          fprintf(stderr, "Erreur : invalid expression.\n");
+          chargroup_delete_cb(cg);
+          queue_delete(q, chargroup_delete_cb);
+          return NULL;
+        }
         if(regexp_str[i + 1] == '[') {
           i++;
           chargroup_set_chapeau(cg, 1);
