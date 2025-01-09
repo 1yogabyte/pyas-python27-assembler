@@ -16,11 +16,11 @@ extern "C" {
 #endif
 
 
-  int re_match( list_t regexp , char *source , char **end );
+  int re_match( list_t regexp , char *source , char **end, int len, int *error );
   // retourne une liste contenant des chargroup_t représentant la regexp regexp_str
   // ou NULL si erreur (regexp invalide)
   // PRECONDITION : regexp_str non NULL
-  list_t re_read(char* regexp_str);
+  list_t re_read(char* regexp_str, int *error);
   // affiche une expression régulière encodé sous la forme d'une liste de chargroup_t
   // PRECONDISION regexp non vide.
   void re_print(list_t regexp);

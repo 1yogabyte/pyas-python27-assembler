@@ -21,9 +21,10 @@ int main ( int argc, char *argv[] ) {
     exit( EXIT_FAILURE );
   }
 
-  list_t re = re_read(argv[1]);
+  int error = 0;
+  list_t re = re_read(argv[1], &error);
 
-  is_match = re_match( re, argv[ 2 ], &end );
+  is_match = re_match( re, argv[ 2 ], &end , list_length(re), &error );
 
   if ( is_match ) {
     printf( "The start of '%s' is in %s, %s: '%s'.\n", argv[2], argv[ 1 ], *end ? "next" : "END", end );
@@ -32,7 +33,7 @@ int main ( int argc, char *argv[] ) {
     printf( "The start of '%s' is *NOT* in %s.\n", argv[2], argv[ 1 ] );
   }
 
-  list_delete(re, chargroup_delete_cb); // Free the list after use
+  list_delete(re, chargroup_delete_cb); 
 
   exit( EXIT_SUCCESS );
 }

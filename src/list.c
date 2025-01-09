@@ -91,6 +91,7 @@ list_t list_add_first( void* object, list_t l ) {
 size_t list_length( list_t l ) {
   size_t len;
 
+
   for ( len = 0 ; !list_is_empty( l ) ; l = list_next( l ), len++ );
 
   return len;

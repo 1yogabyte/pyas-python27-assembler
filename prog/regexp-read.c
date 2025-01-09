@@ -13,8 +13,8 @@ int main ( int argc, char *argv[] ) {
     }
 
     list_t l = nil;
-
-    l = re_read(argv[1]);
+    int error = 0;
+    l = re_read(argv[1], &error);
     if ( nilp(l) ) {
         fprintf( stderr, "Erreur : regexp invalide.\n" );
         exit( EXIT_FAILURE );
