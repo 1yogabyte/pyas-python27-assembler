@@ -127,40 +127,11 @@ int re_match(list_t regexp, char *source, char **end) {
   chargroup_t cg = (chargroup_t) list_first(regexp);
   list_t cg_next = list_next(regexp); 
     
-    //avancer dans la liste 
-    tmp = tmp+1;
-    chargroup_t cg_next = (chargroup_t) tmp;
     // Gestion des opérateurs spéciaux
     if (chargroup_get_operator(cg) == OPERATOR_STAR) return re_match_zero_or_more(cg, (list_t)cg_next, source, end);
     if (chargroup_get_operator(cg) == OPERATOR_PLUS) return re_match_one_or_more(cg, (list_t)cg_next,source, end);
     if (chargroup_get_operator(cg) == OPERATOR_QUESTION) return re_match_zero_or_one(cg, (list_t)cg_next, source, end);
 
-    /*CONDITION INITIALE
-    if('[' == regexp[0]) {
-      char *close_bracket = strchr(regexp, ']'); //chercher le premier ']' dans la chaine regexp  
-      if (close_bracket == NULL) return 0; //erreur de syntaxe
-      return re_match_crochet(regexp + 1, close_bracket + 1, source, end);
-    }
-    */
-    /*
-    if (chargroup_has_char(cg, '[')) {
-        chargroup_t cg_close = NULL;
-        list_t temp_regexp = (list_t)cg_next;
-        
-        // Parcourir la liste pour trouver ']'
-        while (temp_regexp != NULL) {
-            cg_close = (chargroup_t)list_first(temp_regexp);
-            if (chargroup_has_char(cg_close, ']')) break;
-            temp_regexp = list_nest(temp_regexp); // Avancer dans la liste
-        }
-
-        if (cg_close == NULL || !chargroup_has_char(cg_close, ']')) {
-            return 0; // Erreur de syntaxe si ']' n'est pas trouvé
-        }
-
-        return re_match_crochet((list_t)cg_next, temp_regexp, source, end);
-    }
-    */
     
     // Correspondance de caractère exact ou joker ('.')
     if ('\0' != *source && (chargroup_has_char(cg,'.') || chargroup_has_char(cg,*source) )) {
