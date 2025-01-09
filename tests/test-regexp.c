@@ -251,6 +251,111 @@ static void re_dot_star( void ) {
 
 }
 
+static void re_question( void ) {
+  char      *end;
+
+  test_suite( "`?` core properties" );
+
+  test_assert( !re_match( "?", "aaaa", &end ),
+               "Cannot match `?` at start of regexp" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaa" );
+
+  test_assert( !re_match( "a??", "aaaabb", &end ),
+               "Cannot match `?` without preceding char" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaabb" );
+
+  test_assert(  re_match( "a?", "", NULL ),
+                "Can match the empty source" );
+
+  test_assert(  re_match( "a?", "baaaaa", &end ),
+                "Can match zero character" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "baaaaa" );
+
+  test_assert(  re_match( "a?", "abb", &end ),
+                "Can match one character" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "bb" );
+}
+
+static void re_plus ( void ) {
+  char      *end;
+
+  test_suite( "`+` core properties" );
+
+  test_assert( !re_match( "+", "aaaa", &end ),
+               "Cannot match `+` at start of regexp" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaa" );
+
+  test_assert( !re_match( "a++", "aaaabb", &end ),
+               "Cannot match `+` without preceding char" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "aaaabb" );
+
+  test_assert(  re_match( "a+", "", NULL ),
+                "Cannot match the empty source" );
+
+  test_assert(  !re_match( "a+", "baaaaa", &end ),
+                "Can match zero character" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And end == source", "baaaaa" );
+
+  test_assert(  re_match( "a+", "abb", &end ),
+                "Can match one character" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "bb" );
+
+  test_assert(  re_match( "a+", "aaaaaaabb", &end ),
+                "Can match several characters" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "bb" );
+
+  test_suite( "`+` continuity" );
+
+  test_assert(  re_match( "z+ip", "zipend", &end ),
+                "Can match `+` at start of regexp" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( " And suffix is OK", "end" );
+
+  test_assert(  re_match( "zi+p", "zipend", &end ),
+                "Can match `+` inside regexp" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "end" );
+
+  test_assert(  re_match( "zip+", "zipend", &end ),
+                "Can match `+` at end of regexp" );
+
+  test_oracle_start( stdout );
+  printf( "%s", end );
+  test_oracle_check( "  And suffix is OK", "end" );
+
+}
+
 int main ( int argc, char *argv[] ) {
 
   unit_test( argc, argv );
@@ -260,6 +365,9 @@ int main ( int argc, char *argv[] ) {
   re_dot();
   re_star();
   re_dot_star();
+  re_question();
+  re_plus();
+
 
   exit( EXIT_SUCCESS );
 }
