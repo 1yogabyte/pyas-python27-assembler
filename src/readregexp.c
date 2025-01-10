@@ -6,6 +6,7 @@
 
 #include <pyas/readregexp.h>
 #include <pyas/list.h>
+#include<pyas/lexem.h>
 #define STRLEN 1024
 
 
@@ -95,3 +96,31 @@ list_t load_and_process_regexp_file(const char *filename) {
     fclose(file);
     return list;
 }
+//la lecture de la source:
+char* read_file_as_pointer(const char* file_path){
+    FILE* file=fopen(file_path,"r");
+    if(file==NULL){
+        perror("Erreur lors de l'ouverture du fichier");
+        return NULL;
+    }
+    fseek(file, 0, SEEK_END);
+    long file_size=ftell(file);
+    rewind(file);
+    char* content=(char*)malloc((file_size+1)* sizeof(char));
+    if(content==NULL){
+        perror("alloc erreur");
+        fclose(file);
+        return NULL;
+    }
+    size_t read_size=fread(content , sizeof(char),file_size,file);
+    if(read_size!= (size_t)file_size){
+        perror("error de lecture");
+        free(content);
+        fclose(file);
+        return NULL;
+    }
+    content[file_size]='\0';
+    fclose(file);
+    return content;
+}
+
