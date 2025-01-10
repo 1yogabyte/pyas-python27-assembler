@@ -156,7 +156,22 @@ static int handle_escape_sequence(char *regexp_str, int *i, chargroup_t cg) {
   if (regexp_str[*i] == '\0') {
     return 0;
   }
-  chargroup_add_char(cg, regexp_str[*i]);
+  if(regexp_str[*i] == 'n') {
+    chargroup_add_char(cg, '\n');
+  }
+  else if(regexp_str[*i] == 't') {
+    chargroup_add_char(cg, '\t');
+  }
+  else if (regexp_str[*i]  == '+' || regexp_str[*i] == '*' || regexp_str[*i] == '?' || 
+              regexp_str[*i] == '[' || regexp_str[*i] == ']' 
+              || regexp_str[*i] == '\\' || regexp_str[*i] == '^' 
+              || regexp_str[*i] == '-' || regexp_str[*i] == '.' || regexp_str[*i] == '"') {
+    chargroup_add_char(cg, regexp_str[*i]);
+  }
+  else {
+    fprintf(stderr, "Erreur : invalid expression.\n");
+    return 0;
+  }
   return 1;
 }
 
@@ -172,10 +187,19 @@ static int handle_bracket_expression(char *regexp_str, int *i, chargroup_t cg) {
       fprintf(stderr, "Erreur : invalid expression.\n");
       return 0;
     }
+
     else if (regexp_str[*i + 1] == '-' && regexp_str[*i + 2] != '\0' && regexp_str[*i + 2] != ']') {
       chargroup_add_all_chars_between(cg, regexp_str[*i], regexp_str[*i + 2]);
       (*i) += 2;
     } 
+    else if (regexp_str[*i + 1] == '-' && (regexp_str[*i + 2] == '\0' || regexp_str[*i + 2] == ']')) {
+      fprintf(stderr, "Erreur : invalid expression.\n");
+      return 0;
+    }
+    else if ((regexp_str[*i - 1] != '\\') && (is_operator(regexp_str[*i]))) {
+      fprintf(stderr, "Erreur : invalid expression.\n");
+      return 0;
+    }
     else {
       chargroup_add_char(cg, regexp_str[*i]);
     }
@@ -274,11 +298,11 @@ list_t re_read(char* regexp_str, int *error) {
           i++;
           chargroup_set_chapeau(cg, 1);
           if (!handle_bracket_expression(regexp_str, &i, cg)) {
-          fprintf(stderr, "Erreur : Crochet fermant manquant.\n");
-          chargroup_delete_cb(cg);
-          queue_delete(q, chargroup_delete_cb);
-          *error = 1;
-          return NULL;
+            fprintf(stderr, "Erreur : Crochet fermant manquant.\n");
+            chargroup_delete_cb(cg);
+            queue_delete(q, chargroup_delete_cb);
+            *error = 1;
+            return NULL;
           }
         }
         else {

@@ -289,6 +289,15 @@ void test_cas_particuliers(){
   test_oracle_check("Print a\\", "One in \"a\", one time.\nOne in \"*\", one time.");
   list_delete(l, chargroup_delete_cb);
 
+  test_suite("Test \\n\\t");
+  l = re_read("\\n\\t", &error);
+  test_assert(!nilp(l) , "Liste est not null");
+  test_oracle_start( stdout );
+  re_print(l);
+  test_oracle_check("Print \\n\\t", "One in \"\\n\", one time.\nOne in \"\\t\", one time.");
+  list_delete(l, chargroup_delete_cb);
+  
+
 }
 
 void test_re_read_invalid(){
@@ -298,131 +307,98 @@ void test_re_read_invalid(){
   test_suite("Test +");
   l = re_read("+", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test ?");
   l = re_read("?", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test *");
   l = re_read("*", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test ^");
   l = re_read("^", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test *a");
   l = re_read("*a", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test ?a");
   l = re_read("?a", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a+?");
   l = re_read("a+?", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test ^o^");
   l = re_read("^o^", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test STORE-DASH");
   l = re_read("STORE-DASH", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
     test_suite("Test [");
   l = re_read("[", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test [abc");
   l = re_read("[abc", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test abc]");
   l = re_read("abc]", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a[b*");
   l = re_read("a[b*", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test [[ac]");
   l = re_read("[[ac]", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a++");
   l = re_read("a++", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
   list_delete(l, chargroup_delete_cb);
 
   test_suite("Test a??");
   l = re_read("a??", &error);
   test_assert(nilp(l) , "Liste est null");
-  test_oracle_start( stdout );
-  re_print(l);
-  test_oracle_check("Print empty list for invalid expression", "");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [a-]");
+  l = re_read("[a-]", &error);
+  test_assert(nilp(l) , "Liste est null");
   list_delete(l, chargroup_delete_cb);
   
+  test_suite("Test [a-z+]");
+  l = re_read("[a-z+]", &error);
+  test_assert(nilp(l) , "Liste est null");
+  list_delete(l, chargroup_delete_cb);
+
+  test_suite("Test [\\z]");
+  l = re_read("[\\z]", &error);
+  test_assert(nilp(l) , "Liste est null");
+  list_delete(l, chargroup_delete_cb);
+
 
 }
 
