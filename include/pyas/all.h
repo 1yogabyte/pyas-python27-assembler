@@ -18,12 +18,11 @@ extern "C" {
 #include <pyas/queue.h>
 #include <pyas/chargroup.h>
 #include <pyas/callbacks.h>
-#include <pyas/macros.h>
 #include <pyas/regexp.h>
 #include <pyas/lexem.h>
-
 #include <pyas/chargroup.h>
 #include <pyas/regexp.h>
+#include <pyas/lex.h>
 
 #ifdef __cplusplus
 }

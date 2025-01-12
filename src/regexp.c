@@ -10,81 +10,16 @@
 #include <stdio.h>
 #include <pyas/all.h>
 
-//     char *t = source;
-
-//     while ('\0' != *t && (*t == c || '.' == c)) t++;
-
-//     do {
-//         if (re_match(regexp, t, end)) return 1;
-//     } while (t-- > source);
-
-//     if (end) *end = source;
-//     return 0;
-// }
-
-// static int re_match_one_or_more(char c, char *regexp, char *source, char **end) {
-//     if ('\0' == *source || (*source != c && '.' != c)) {
-//         if (end) *end = source;
-//         return 0;
-//     }
-//     return re_match_zero_or_more(c, regexp, source + 1, end);
-// }
-
-// static int re_match_zero_or_one(char c, char *regexp, char *source, char **end) {
-//     if (*source == c || '.' == c) {
-//         return re_match(regexp, source + 1, end) || re_match(regexp, source, end);
-//     }
-//     return re_match(regexp, source, end);
-// }
-
-// int re_match(char *regexp, char *source, char **end) {
-//     if (NULL == source) {
-//         if (end) *end = source;
-//         return 0;
-//     }
-
-//     if (NULL == regexp || '\0' == regexp[0]) {
-//         if (end) *end = source;
-//         return 1;
-//     }
-
-//     // Gestion des opérateurs spéciaux
-//     if ('*' == regexp[1]) return re_match_zero_or_more(regexp[0], regexp + 2, source, end);
-//     if ('+' == regexp[1]) return re_match_one_or_more(regexp[0], regexp + 2, source, end);
-//     if ('?' == regexp[1]) return re_match_zero_or_one(regexp[0], regexp + 2, source, end);
-
-//     // Correspondance de caractère exact ou joker ('.')
-//     if ('\0' != *source && ('.' == regexp[0] || *source == regexp[0])) {
-//         return re_match(regexp + 1, source + 1, end);
-//     }
-
-//     if (end) *end = source;
-//     return 0;
-// }
-
-/* fonction initiale pour 
-static int re_match_crochet(char *c, char *regexp, char *source, char **end) {
-  char *t = c; // pinte vers le premier element dans les crochets
-  int match; // variable booléen
-  while(*t != ']' && *t != '\0') {
-    if(*(t+1) == '-' && *(t+2) == ']'){ 
-      if(*source >= *t && *source <= *(t+2)) match = 1;
-      t += 3;
-    }
-    else{
-      if(*source == *t) match = 1;
-      t++;
-    }
-  }
-  if(match) return re_match(regexp, source + 1, end);
-  return 0;
-} */
-
 
 static int re_match_zero_or_more(chargroup_t cg, list_t regexp, char *source, char **end, int len, int *error) {
   char *t = source;
 
-  while ('\0' != *t && (chargroup_has_char(cg, *t) || chargroup_has_char(cg, '.'))) t++;
+  while ('\0' != *t && (chargroup_has_char(cg, *t) || chargroup_has_char(cg, '.'))) {
+    if (*t == '\n' && !chargroup_has_char(cg, '\n')) {
+      break;
+    }
+    t++;
+  }
 
   do {
     if (re_match(regexp, t, end, len, error)) return 1;
@@ -109,8 +44,6 @@ static int re_match_zero_or_one(chargroup_t cg, list_t regexp, char *source, cha
   }
   return re_match(regexp, source, end, len, error);
 }
-
-
 
 
 
@@ -151,6 +84,16 @@ static int is_operator(char c) {
   return c == '*' || c == '?' || c == '+';
 }
 
+static void handle_operator(char c, chargroup_t cg) {
+  if (c == '*') {
+    chargroup_set_operator(cg, OPERATOR_STAR);
+  } else if (c == '?') {
+    chargroup_set_operator(cg, OPERATOR_QUESTION);
+  } else if (c == '+') {
+    chargroup_set_operator(cg, OPERATOR_PLUS);
+  }
+}
+
 static int handle_escape_sequence(char *regexp_str, int *i, chargroup_t cg) {
   (*i)++;
   if (regexp_str[*i] == '\0') {
@@ -158,15 +101,27 @@ static int handle_escape_sequence(char *regexp_str, int *i, chargroup_t cg) {
   }
   if(regexp_str[*i] == 'n') {
     chargroup_add_char(cg, '\n');
+    if(is_operator(regexp_str[*i + 1])) {
+      (*i)++;
+      handle_operator(regexp_str[*i], cg);
+    }
   }
   else if(regexp_str[*i] == 't') {
     chargroup_add_char(cg, '\t');
+    if(is_operator(regexp_str[*i + 1])) {
+      (*i)++;
+      handle_operator(regexp_str[*i], cg);
+    }
   }
   else if (regexp_str[*i]  == '+' || regexp_str[*i] == '*' || regexp_str[*i] == '?' || 
               regexp_str[*i] == '[' || regexp_str[*i] == ']' 
               || regexp_str[*i] == '\\' || regexp_str[*i] == '^' 
               || regexp_str[*i] == '-' || regexp_str[*i] == '.' || regexp_str[*i] == '"') {
     chargroup_add_char(cg, regexp_str[*i]);
+    if(is_operator(regexp_str[*i + 1])) {
+      (*i)++;
+      handle_operator(regexp_str[*i], cg);
+    }
   }
   else {
     fprintf(stderr, "Erreur : invalid expression.\n");
@@ -200,23 +155,21 @@ static int handle_bracket_expression(char *regexp_str, int *i, chargroup_t cg) {
       fprintf(stderr, "Erreur : invalid expression.\n");
       return 0;
     }
+    else if (regexp_str[*i] == '^') {
+      chargroup_set_chapeau(cg, 1);
+    }
     else {
       chargroup_add_char(cg, regexp_str[*i]);
     }
     (*i)++;
   }
+  if(cg->chapeau == 1) {
+    chargroup_inverse(cg);
+  }
   return regexp_str[*i] == ']';
 }
 
-static void handle_operator(char c, chargroup_t cg) {
-  if (c == '*') {
-    chargroup_set_operator(cg, OPERATOR_STAR);
-  } else if (c == '?') {
-    chargroup_set_operator(cg, OPERATOR_QUESTION);
-  } else if (c == '+') {
-    chargroup_set_operator(cg, OPERATOR_PLUS);
-  }
-}
+
 
 list_t re_read(char* regexp_str, int *error) {
   if (NULL == regexp_str) {
@@ -299,6 +252,16 @@ list_t re_read(char* regexp_str, int *error) {
           chargroup_set_chapeau(cg, 1);
           if (!handle_bracket_expression(regexp_str, &i, cg)) {
             fprintf(stderr, "Erreur : Crochet fermant manquant.\n");
+            chargroup_delete_cb(cg);
+            queue_delete(q, chargroup_delete_cb);
+            *error = 1;
+            return NULL;
+          }
+        }
+        else if (regexp_str[i + 1] == '\\') {
+          i++;
+          chargroup_set_chapeau(cg, 1);
+          if (!handle_escape_sequence(regexp_str, &i, cg)) {
             chargroup_delete_cb(cg);
             queue_delete(q, chargroup_delete_cb);
             *error = 1;

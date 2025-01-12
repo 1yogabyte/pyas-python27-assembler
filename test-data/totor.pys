@@ -4,7 +4,7 @@
 
 .set version_pyvm	 62211
 .set flags		 0x00000040
-.set filename		 "src/totor.py"
+.set filename		 "test-data/totor.py"
 .set name		 "<module>"
 .set stack_size		 2
 .set arg_count		 0
@@ -35,7 +35,7 @@
 	LOAD_NAME             1	# "b"
 	COMPARE_OP            0	# "<"
 	POP_JUMP_IF_FALSE     label_0
-.line 4
+.line 4:
 	LOAD_NAME             0	# "a"
 	PRINT_ITEM            
 	PRINT_NEWLINE         
@@ -49,5 +49,5 @@ label_1:
 	LOAD_CONST            2	# None
 	RETURN_VALUE          
 
-# Disassembled Fri Jan 10 10:31:21 2025
+# Disassembled Sat Jan 11 13:20:21 2025
 

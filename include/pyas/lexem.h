@@ -38,8 +38,10 @@ extern "C" {
   lexem_t lexem_new( char *type, char *value, int line, int column );
 
   /* Callbacks */
-  int     lexem_print( void *_lex );
-  int     lexem_delete( void *_lex );
+  int lexem_print( void *_lex );
+  int lexem_delete( void *_lex );
+  int lexem_type ( lexem_t lex , char * type );
+  int lexem_type_strict ( lexem_t lex , char * type );
 
 #ifdef __cplusplus
 }

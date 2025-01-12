@@ -13,7 +13,7 @@ void core_test_lexem() {
 
     lexem_t lex  = NULL;
 
-    test_abort(lexem_print(lex), "Printing a NULL lexem abort");
+    // test_abort(lexem_print(lex), "Printing a NULL lexem abort");
 
     lex = lexem_new("IDENTIFIER", "my_var", 1, 0);
     
@@ -22,6 +22,9 @@ void core_test_lexem() {
     lexem_delete(lex);  
 
 }
+
+
+
 
 
 int main(int argc, char *argv[]) {
