@@ -13,7 +13,7 @@ void test_regexp_load() {
     assert(l != NULL);
     // Add more assertions based on the expected content of testfile.txt
     list_print(l, regexp_print_callback);
-    
+    list_delete(l, regexp_delete);
 }
 
 void test_read_source_file() {
@@ -27,13 +27,14 @@ void test_lex() {
     list_t lexemes = lex("test-data/regexp_file.txt", "test-data/totor.pys");
     // assert(lexemes != NULL);
     list_print(lexemes, lexem_print);
+    list_delete(lexemes, lexem_delete);
 }
 
 
 
 int main() {
-    // test_regexp_load();
-    // test_read_source_file();
+    test_regexp_load();
+    test_read_source_file();
     test_lex();
     printf("All tests passed.\n");
     return 0;

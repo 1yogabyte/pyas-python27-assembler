@@ -24,6 +24,7 @@ regexp_t* regexp_parse(char *line);
 char* read_source_file(const char *filename);
 list_t lex( char *lex_defs, char *source );
 
+int regexp_delete(void *ptr);
 
 #ifdef __cplusplus
 }

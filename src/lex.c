@@ -7,6 +7,17 @@
 #include <pyas/all.h>
 
 
+// fonction pour liberer une expression régulière
+int regexp_delete(void *ptr){
+  regexp_t *r = (regexp_t *)ptr;
+  if(r){
+    list_delete(r->content, chargroup_delete_cb);
+    free(r);
+    return 0; //succès
+  }
+  return 1; //echec c'est pas obligatoire je pense
+}
+
 // Fonction pour creer une expression reguliere
 regexp_t* regexp_create(char *type, char *content) {
 
@@ -114,6 +125,12 @@ list_t regexp_load( char *filename ) {
 
   fclose( fp );
 
+  if (queue_empty(l)) {
+    fprintf(stderr, "Erreur : aucune expression régulière chargée.\n");
+    list_delete(queue_to_list(l), regexp_delete);
+    return NULL;
+  }
+
   return queue_to_list(l);
 }
 
@@ -148,7 +165,6 @@ char* read_source_file(const char *filename) {
 
   buffer[file_size] = '\0';
   fclose(fp);
-
 
   return buffer;
 }
@@ -226,7 +242,7 @@ list_t lex( char *lex_defs, char *source ) {
   }
 
   free(start);
-
+  list_delete(definitions, regexp_delete);
   list_t lexem_list = queue_to_list(lexemes);
   
 
