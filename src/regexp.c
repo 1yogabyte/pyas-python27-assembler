@@ -157,14 +157,12 @@ static int handle_bracket_expression(char *regexp_str, int *i, chargroup_t cg) {
     }
     else if (regexp_str[*i] == '^') {
       chargroup_set_chapeau(cg, 1);
+      chargroup_inverse(cg);
     }
     else {
       chargroup_add_char(cg, regexp_str[*i]);
     }
     (*i)++;
-  }
-  if(cg->chapeau == 1) {
-    chargroup_inverse(cg);
   }
   return regexp_str[*i] == ']';
 }

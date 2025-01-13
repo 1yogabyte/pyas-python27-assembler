@@ -24,7 +24,7 @@ number::int     [\-\+]?[0-9]+
 integer::hex    0x[0-9]+
 
 # Strings and Symbols
-string          "[^\n]*"
+string          "^["\n]*"
 symbol          [a-zA-Z_][a-zA-Z0-9_]*
 
 # Python Constants
