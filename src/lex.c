@@ -139,7 +139,7 @@ char* read_source_file(const char *filename) {
   }
 
   size_t read_size = fread(buffer, 1, file_size, fp);
-  if (read_size != file_size) {
+  if (read_size != (long unsigned int)file_size) {
     fprintf(stderr, "Erreur de lecture du fichier %s.\n", filename);
     free(buffer);
     fclose(fp);
