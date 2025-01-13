@@ -5,7 +5,7 @@
 #include <pyas/lex.h>
 
 
-//fonction pour afficher les lexèmes
+/* //fonction pour afficher les lexèmes
 void print_lexemes(list_t lexem_list) {
     if (lexem_list == NULL) {
         printf("Aucun lexème n'a été trouvé.\\n");
@@ -19,10 +19,10 @@ void print_lexemes(list_t lexem_list) {
         lexem_print(lex); //Appeler lexem_print pour afficher le lexème
         lexem_list = list_next(lexem_list); //Avancer dans la liste
     }
-}
+} */  //la même fonction de list_print
 
 int main(int argc, char *argv[]) {
-    if (argc != 3) {
+    if (argc < 3) {
         fprintf(stderr, "Usage : %s <lex_defs> <source>\n", argv[0]);
         return EXIT_FAILURE;
     }
@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
     }
 
     //Afficher les lexèmes reconnus
-    print_lexemes(lexem_list);
+    list_print(lexem_list, lexem_print);
 
     return EXIT_SUCCESS;
 }
