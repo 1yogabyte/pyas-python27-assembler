@@ -238,6 +238,7 @@ list_t lex( char *lex_defs_file, char *source ) {
       ptr = end;
     } else {
       fprintf(stderr, "Error: Invalid input at line %d, column %d\n", line, column);
+      free(start);
       list_delete(definitions, regexp_delete);
       list_delete(queue_to_list(lexemes), lexem_delete );
       return NULL;

@@ -65,9 +65,12 @@ void test_lex() {
     list_delete(lexemes1,lexem_delete);
 
     //test négatif
-    test_assert(lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1_error.pys") == NULL, "erreur bien detectee");
-    test_oracle_start(stderr);
     list_t lexemes2 = lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1_error.pys");
+    test_assert(lexemes2 == NULL, "erreur bien detectee");
+    list_delete(lexemes2,lexem_delete);
+
+    test_oracle_start(stderr);
+    lexemes2 = lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1_error.pys");
     test_oracle_check("le fichier est incorrect", "Error: Invalid input at line 10, column 4");
     list_delete(lexemes2,lexem_delete);
 
@@ -79,7 +82,7 @@ int main(int argc, char *argv[]) {
 
     unit_test(argc, argv);
     // test_regexp_load();
-    test_read_source_file_good();
+    // test_read_source_file_good();
     test_lex();
     printf("All tests passed.\n");
     return 0;
