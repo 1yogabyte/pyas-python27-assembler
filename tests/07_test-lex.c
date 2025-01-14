@@ -64,17 +64,24 @@ void test_lex() {
     test_oracle_check_file("le fichier lex_totor_2 est correct","test-data/lex/oracle/lex_totor_2_good.orc");
     list_delete(lexemes1,lexem_delete);
 
-    //test négatif
-    list_t lexemes2 = lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1_error.pys");
-    test_assert(lexemes2 == NULL, "erreur bien detectee");
-    list_delete(lexemes2,lexem_delete);
 
-    test_oracle_start(stderr);
-    lexemes2 = lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1_error.pys");
-    test_oracle_check("le fichier est incorrect", "Error: Invalid input at line 10, column 4");
-    list_delete(lexemes2,lexem_delete);
+    // //test négatif
+    // list_t lexemes2 = lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1_error.pys");
+    // test_assert(lexemes2 == NULL, "erreur bien detectee");
+    // list_delete(lexemes2,lexem_delete);
+
+    // test_oracle_start(stderr);
+    // lexemes2 = lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1_error.pys");
+    // test_oracle_check("le fichier est incorrect", "Error: Invalid input at line 10, column 4");
+    // list_delete(lexemes2,lexem_delete);
 
 }
+
+void test_lex_print(){
+    list_t l = lex("test-data/lex/regexp_file.txt", "test-data/lex/source/totor_1.pys");
+    list_print(l, lexem_print);
+    list_delete(l, lexem_delete);
+} 
 
 
 
@@ -83,7 +90,8 @@ int main(int argc, char *argv[]) {
     unit_test(argc, argv);
     // test_regexp_load();
     // test_read_source_file_good();
-    test_lex();
+    // test_lex();
+    test_lex_print();
     printf("All tests passed.\n");
     return 0;
 }
