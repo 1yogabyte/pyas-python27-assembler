@@ -37,11 +37,11 @@ int main(int argc, char *argv[]) {
 
     if (lexem_list == NULL) {
         fprintf(stderr, "Erreur : Aucun lexème n'a pu être généré.\n");
-        return EXIT_FAILURE;
+        exit(EXIT_FAILURE);
     }
 
     //Afficher les lexèmes reconnus
     list_print(lexem_list, lexem_print);
 
-    return EXIT_SUCCESS;
+    exit(EXIT_SUCCESS);
 }
