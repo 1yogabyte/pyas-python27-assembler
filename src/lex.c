@@ -187,11 +187,10 @@ colonne de l’incident).
 
 */
 
-list_t lex( char *lex_defs, char *source ) {
+list_t lex( char *lex_defs_file, char *source ) {
   queue_t lexemes = queue_new();
-  list_t definitions = regexp_load(lex_defs);
+  list_t definitions = regexp_load(lex_defs_file);
   char *ptr = read_source_file(source);
-  
   if (ptr == NULL) {
     fprintf(stderr, "Error: Unable to read source file\n");
     return lexemes;
@@ -220,6 +219,9 @@ list_t lex( char *lex_defs, char *source ) {
       char *value = strndup(ptr, len);
       if (value == NULL) {
         fprintf(stderr, "Error: Memory allocation failed\n");
+        list_delete(queue_to_list(lexemes), lexem_delete );
+        list_delete(definitions, regexp_delete);
+        return NULL;
         break;
       }
       lexem_t lex = lexem_new(matched_regexp->type, value, line, column);
@@ -237,6 +239,9 @@ list_t lex( char *lex_defs, char *source ) {
       ptr = end;
     } else {
       fprintf(stderr, "Error: Invalid input at line %d, column %d\n", line, column);
+      list_delete(definitions, regexp_delete);
+      list_delete(queue_to_list(lexemes), lexem_delete );
+      return NULL;
       break;
     }
   }

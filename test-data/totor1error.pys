@@ -1,0 +1,12 @@
+
+
+# Start pyc-objdump output
+
+.set version_pyvm	 62211
+.set flags		 0x00000040
+.set filename		 "./test-data/totor1.py"
+.set name		 "<module>"
+.set stack_size		 3
+    .sety
+
+.interned
