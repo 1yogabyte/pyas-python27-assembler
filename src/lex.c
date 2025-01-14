@@ -218,6 +218,7 @@ list_t lex( char *lex_defs_file, char *source ) {
       char *value = strndup(ptr, len);
       if (value == NULL) {
         fprintf(stderr, "Error: Memory allocation failed\n");
+        free(start);
         list_delete(queue_to_list(lexemes), lexem_delete );
         list_delete(definitions, regexp_delete);
         return NULL;

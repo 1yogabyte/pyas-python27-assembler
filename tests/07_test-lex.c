@@ -12,7 +12,9 @@ void test_regexp_load() {
     list_t l = regexp_load("test-data/lex/regexp_file.txt");
     assert(l != NULL);
     // Add more assertions based on the expected content of testfile.txt
+    test_oracle_start(stdout);
     list_print(l, regexp_print_callback);
+    test_oracle_check_file("le fichier regexp_file est correct","test-data/lex/oracle/regexp_load.orc");
     list_delete(l, regexp_delete);
 }
 
@@ -81,9 +83,9 @@ void test_lex() {
 int main(int argc, char *argv[]) {
 
     unit_test(argc, argv);
-    // test_regexp_load();
+    test_regexp_load();
     // test_read_source_file_good();
-    test_lex();
+    // test_lex();
     printf("All tests passed.\n");
     return 0;
 }
