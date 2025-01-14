@@ -47,6 +47,18 @@ void test_read_source_file_good() {
     free(content);
 }
 
+void test_read_source_file_bad(){
+
+    char *content;
+
+    // // Testing non-existent file
+    test_suite("Testing non-existent file");
+    test_oracle_start(stderr);
+    content = read_source_file("test-data/lex/source/non_existent.pys");
+    assert(content == NULL);
+    test_oracle_check("Error: Impossible de lire test-data/lex/source/non_existent.pys: No such file or directory", "Impossible de lire test-data/lex/source/non_existent.pys: No such file or directory.");
+
+}
 
 void test_lex() {
 
@@ -85,9 +97,12 @@ void test_lex() {
 int main(int argc, char *argv[]) {
 
     unit_test(argc, argv);
+
     test_regexp_load();
     test_read_source_file_good();
+    test_read_source_file_bad();
     test_lex();
+
     printf("All tests passed.\n");
     return 0;
 }
