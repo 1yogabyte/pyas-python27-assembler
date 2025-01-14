@@ -24,12 +24,18 @@ void core_test_lexem() {
     
   test_assert(lex != NULL, "lexem_new creates a valid lexem");
 
-  test_assert(strcmp(lexem_get_type(lex), tp)==0, "The lexem has the right type");
-  test_assert(strcmp(lexem_get_value(lex), val)==0, "The lexem has the right value");
+  test_assert(strcmp(lexem_get_type(lex), tp)==0, "The lexem type is well extracted");
+  test_assert(lexem_type(lex, tp), "The lexem has the right type");
+  test_assert(lexem_type_strict(lex, tp), "The lexem has the right strict type");
 
+  test_assert(strcmp(lexem_get_value(lex), val)==0, "The lexem value is well extracted");
+  test_assert(lexem_value(lex, val), "The lexem has the right value");
+  test_assert(lexem_value_strict(lex, val), "The lexem has the right strict value");
 
   test_assert(lexem_get_line(lex) == 1, "The lexem has the right line coordinate");
   test_assert(lexem_get_column(lex) == 0, "The lexem has the right column coordinate");
+  
+
     
   test_oracle_start(stdout);
   lexem_print(lex);

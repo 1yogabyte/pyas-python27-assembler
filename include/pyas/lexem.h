@@ -44,6 +44,10 @@ extern "C" {
   char *lexem_get_value(void *_lex);
   int lexem_get_line(void *_lex);
   int lexem_get_column(void *_lex);
+  int lexem_type_strict ( lexem_t lex , char * type );
+  int lexem_type ( lexem_t lex , char * type );
+  int lexem_value_strict ( lexem_t lex , char * value);
+  int lexem_value ( lexem_t lex , char * value );
 #ifdef __cplusplus
 }
 #endif
