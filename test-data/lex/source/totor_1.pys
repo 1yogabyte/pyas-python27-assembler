@@ -4,43 +4,50 @@
 
 .set version_pyvm	 62211
 .set flags		 0x00000040
-.set filename		 "./test-data/totor1.py"
+.set filename		 "test-data/totor.py"
 .set name		 "<module>"
-.set stack_size		 3
+.set stack_size		 2
 .set arg_count		 0
 
 .interned
 	"a"
 	"b"
-	"sum"
 	"<module>"
 
 .consts
-	1
-	5
+	2
+	4
 	None
 
 .names
 	"a"
 	"b"
-	"sum"
 
 .text
-.line 2
-	LOAD_CONST            0	# 1
+.line 1
+	LOAD_CONST            0	# 2
 	STORE_NAME            0	# "a"
-.line 3
-	LOAD_CONST            1	# 5
+.line 2
+	LOAD_CONST            1	# 4
 	STORE_NAME            1	# "b"
-.line 4
-	LOAD_NAME             2	# "sum"
+.line 3
 	LOAD_NAME             0	# "a"
 	LOAD_NAME             1	# "b"
-	CALL_FUNCTION         2
+	COMPARE_OP            0	# "<"
+	POP_JUMP_IF_FALSE     label_0
+.line 4:
+	LOAD_NAME             0	# "a"
 	PRINT_ITEM            
 	PRINT_NEWLINE         
+	JUMP_FORWARD          label_1
+.line 6
+label_0:
+	LOAD_NAME             1	# "b"
+	PRINT_ITEM            
+	PRINT_NEWLINE         
+label_1:
 	LOAD_CONST            2	# None
 	RETURN_VALUE          
 
-# Disassembled Tue Jan 14 10:54:06 2025
+# Disassembled Sat Jan 11 13:20:21 2025
 

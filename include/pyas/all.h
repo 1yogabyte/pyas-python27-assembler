@@ -23,6 +23,7 @@ extern "C" {
 #include <pyas/chargroup.h>
 #include <pyas/regexp.h>
 #include <pyas/lex.h>
+#include <unitest/unitest.h>
 
 #ifdef __cplusplus
 }
