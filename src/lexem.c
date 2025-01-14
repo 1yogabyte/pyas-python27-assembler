@@ -83,10 +83,12 @@ int lexem_get_column(void *_lex)
   return lex->column;
 }
 
+// Retourne 1 si lex->type est exactement égal à type; 0 sinon
 int lexem_type_strict ( lexem_t lex , char * type ) {
   return ! strcmp ( lex ->type , type );
 }
 
+// Retourne 1 si type est une sous-chaîne qui commence exactement au début de lex->type; 0 sinon
 int lexem_type ( lexem_t lex , char * type ) {
   return lex -> type == strstr ( lex ->type , type );
 }
@@ -98,6 +100,65 @@ int lexem_value_strict ( lexem_t lex , char * value ) {
 int lexem_value ( lexem_t lex , char * value) {
   return lex -> value == strstr ( lex ->value , value );
 }
+
+/* Fonctions pour l'analyse syntaxique */
+
+// Filtrer les blancs et les commentaires
+lexem_t lexem_peek(list_t *lexems){
+  if(lexems == NULL || *lexems == NULL){
+    printf("Erreur : La liste des lexèmes est vide ou invalide\n");
+    return NULL;
+  }
+  list_t pmaillon = *lexems;
+  lexem_t lexem = pmaillon->content;
+  while(! list_is_empty(pmaillon) && (!strcmp(lexem->type, "comment") || !strcmp(lexem->type, "blank"))){
+    pmaillon = pmaillon->next;
+    lexem = pmaillon->content;
+  }
+  if(list_is_empty(pmaillon)){
+    printf("Pas d'éléments valides dans la liste\n");
+    return NULL;
+  }
+  return lexem;
+}
+
+// Retourne le premier lexème utile de la liste
+lexem_t lexem_advance(list_t *lexems){
+  if(list_is_empty(*lexems)) return NULL;
+
+  lexem_t lexem = (*lexems)->content;
+  *lexems = (*lexems)->next; //avancer la liste
+  return lexem;
+} 
+
+// Determiner si le prochain lexème utile est bien du type demande
+int next_lexem_is(list_t *lexems, char *type){
+  if(list_is_empty(*lexems)) return -1;
+
+  lexem_t lexem = (*lexems)->content;
+  return lexem_type(lexem, type);
+}
+
+// Affihcerle meassage d'erreur msg en le situant grace aux coordonnées du lexème en tete de la liste *lexems
+void print_parse_error(char *msg, list_t *lexems){
+  if(lexems ==  NULL || *lexems == NULL){
+    fprintf(stderr, "Erreur de syntaxe : %s (pas de lexème disponible pour localiser l'erreur)\n", msg);
+    return;
+  }
+
+  lexem_t lexem = (*lexems)->content;
+  if( lexem == NULL){
+    fprintf(stderr, "Erreur de syntaxe : %s (lexème invalide)\n", msg);
+  }
+
+  fprintf(stderr, "Erreur de syntaxe : %s à la ligne %d, colonne %d", msg, lexem->line, lexem->column);
+}
+
+
+
+
+
+
 
 /*
 Il vous faudra donc écrire une fonction list_t lex( char *lex_defs, char

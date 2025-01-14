@@ -13,6 +13,8 @@
 extern "C" {
 #endif
 
+  #include <pyas/all.h>
+
   /*
     This is called a 'forward declaration': the actual definition of  a
     'struct lexem' is in lexem.c:16, and we only manipulate pointers to
@@ -48,6 +50,13 @@ extern "C" {
   int lexem_type ( lexem_t lex , char * type );
   int lexem_value_strict ( lexem_t lex , char * value);
   int lexem_value ( lexem_t lex , char * value );
+
+  /* Fonctions pour l'analyse syntaxique */
+  lexem_t lexem_peek(list_t *lexems); // renverra le prochain lexème utile dans la liste de lexèmes lais sans l'enlever de la liste
+  lexem_t lexem_advance(list_t *lexems);
+  int next_lexem_is(list_t *lexems, char *type);
+  void print_parse_error(char *msg, list_t *lexems);
+
 #ifdef __cplusplus
 }
 #endif
