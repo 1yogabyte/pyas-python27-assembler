@@ -54,6 +54,45 @@ int parse_insn(list_t *lexems);
 int parse_eol(list_t *lexems);
 
 
+/* Fonction parsing de grammaire 10.1 */
+
+// ⟨pys⟩ : := ⟨eol⟩* ⟨prologue⟩ ⟨code⟩
+int parse_pys(list_t *lexems);
+
+// ⟨prologue⟩ : := ⟨set-directives⟩ ⟨interned-strings⟩ ⟨constants⟩ [⟨names⟩] [⟨varnames⟩] [⟨freevars⟩] [⟨cellvars⟩]
+int parse_prologue(list_t *lexems);
+
+// ⟨set-directives⟩ : := ⟨set-version-pyvm⟩ ⟨set-flags⟩ ⟨set-filename⟩ ⟨set-name⟩ [⟨set-source-size⟩] ⟨set-stack-size⟩ ⟨set-arg-count⟩ [set-kwonly-arg-count] [set-posonly-arg-count]
+int parse_set_directives(list_t *lexems);
+
+// ⟨set-version-pyvm⟩ : := {‘dir::set’} {‘blank’} {‘version_pyvm’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_version_pyvm(list_t *lexems);
+
+// ⟨set-flags⟩ : := {‘dir::set’} {‘blank’} {‘flags’} {‘blank’} {‘integer::hex’} ⟨eol⟩
+int parse_set_flags(list_t *lexems);
+
+// ⟨set-filename⟩ : := {‘dir::set’} {‘blank’} {‘filename’} {‘blank’} {‘string’} ⟨eol⟩
+int parse_set_filename(list_t *lexems);
+
+// ⟨set-name⟩ : := {‘dir::set’} {‘blank’} {‘name’} {‘blank’} {‘string’} ⟨eol⟩
+int parse_set_name(list_t *lexems);
+
+// ⟨set-source-size⟩ : := {‘dir::set’} {‘blank’} {‘source_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_source_size(list_t *lexems);
+
+// ⟨set-stack-size⟩ : := {‘dir::set’} {‘blank’} {‘stack_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_stack_size(list_t *lexems);
+
+// ⟨set-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_arg_count(list_t *lexems);
+
+// ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_kwonly_arg_count(list_t *lexems);
+
+// ⟨set-posonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘posonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+int parse_set_posonly_arg_count(list_t *lexems);
+
+
 #ifdef __cplusplus
 }
 #endif
