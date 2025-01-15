@@ -44,7 +44,7 @@ void core_test_lexem() {
 
 }
 
-void test_lexem_parse() {
+void test_lexem_parse_peek() {
 
   //test lexem_peek
   queue_t lexems = queue_new();
@@ -56,61 +56,91 @@ void test_lexem_parse() {
   lexems = enqueue(lexems, comment_lexem);
   lexems = enqueue(lexems, valid_lexem);
 
-  
-  lexem_t result = lexem_peek(&lexems); 
+  list_t lex_list = queue_to_list(lexems);
+
+  lexem_t result = lexem_peek(&lex_list); 
   test_assert(result != NULL, "lexem_peek retourne un lexème valide");
   test_assert(strcmp(lexem_get_type(result), "IDENTIFIER") == 0, "lexem_peek trouve le premier lexème non-blank et non-comment");
   test_assert(strcmp(lexem_get_value(result), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
 
-  queue_delete(lexems, lexem_delete);
+  list_delete(lex_list, lexem_delete);
+}
+
+void test_lexem_advance(){
 
   //test lexem_advance
   queue_t lexems1 = queue_new();
   lexem_t blank_lexem1 = lexem_new("blank", " ", 0, 0);
   lexem_t comment_lexem1 = lexem_new("comment", "# Commentaire", 1, 0);
   lexem_t valid_lexem1 = lexem_new("IDENTIFIER", "my_var", 2, 0);
+  lexem_t valid_lexem2 = lexem_new("integer", "123", 3, 0);
 
   lexems1 = enqueue(lexems1, blank_lexem1);
   lexems1 = enqueue(lexems1, comment_lexem1);
   lexems1 = enqueue(lexems1, valid_lexem1);
+  lexems1 = enqueue(lexems1, valid_lexem2);
 
   list_t lex_list = queue_to_list( lexems1 );
   
   INFO( "Liste: " ); list_print( lex_list, lexem_print ); printf( "\n" );
-
   lexem_t result1 = lexem_advance(&lex_list); 
-
   INFO( "Liste: " ); list_print( lex_list, lexem_print ); printf( "\n" );
   INFO( "result1: " ); lexem_print( result1 ); printf( "\n" );  
 
   test_assert(result1 != NULL, "lexem_advance retourne un lexème valide");
-  test_assert(strcmp(lexem_get_type(result1), "blank") == 0, "lexem_advance retourne le premier lexem valide");
-  test_assert(strcmp(lexem_get_value(result1), " ") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
-
-  //le test pour next_lexem_is
-  test_assert(next_lexem_is(&lex_list, "comment") == 1,"lexem est de type demandé");
+  test_assert(strcmp(lexem_get_type(result1), "IDENTIFIER") == 0, "lexem_advance retourne le premier lexem valide");
+  test_assert(strcmp(lexem_get_value(result1), "my_var") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
+  
 
   list_delete(lex_list, lexem_delete);
+} 
 
+void test_next_lexem_is(){
+
+  //le test pour next_lexem_is
+  queue_t lexems = queue_new();
+  lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
+  lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
+  lexem_t valid_lexem = lexem_new("IDENTIFIER", "my_var", 2, 0);
+
+  lexems = enqueue(lexems, blank_lexem);
+  lexems = enqueue(lexems, comment_lexem);
+  lexems = enqueue(lexems, valid_lexem);
+
+  list_t lex_list = queue_to_list(lexems);
+  list_print(lex_list, lexem_print);
+  lexem_t result1 = lexem_advance(&lex_list); 
+
+  lexem_print(result1);
+  list_print(lex_list, lexem_print); // !!! A MODIFIER faut maj fonction lexem_advance pour supprimer le lexem qui est prise pas result1
+  test_assert(next_lexem_is(&lex_list, "IDENTIFIER") == 1, "lexem est de type demandé");
+  list_delete(lex_list, lexem_delete);
+}
+
+void test_print_parse_error(){
 
   //le test pour lex_parse_error
-  list_t lexems3= NULL;
+  list_t l = NULL;
   char *message1= "vide";
   char *message2= "type invalide";
-  queue_t lexems4 = queue_new();
-  lexem_t blank_lexem4 = lexem_new("blanc", "", 0, 0);
-  lexems4 = enqueue(lexems4, blank_lexem4);
-  list_t lex_list1 = queue_to_list( lexems4 );
+  queue_t q = queue_new();
+  lexem_t blank_lexem = lexem_new("blanc", "", 0, 0);
+  q = enqueue(q, blank_lexem);
+  list_t lex_list = queue_to_list( q );
+
   test_oracle_start(stdout);
-  print_parse_error(message1,&lexems3);
-  test_oracle_check("la fonction print_parse_error capture bien que la liste est vide","Erreur de syntaxe : vide (pas de lexème disponible pour localiser l'erreur)");
+  print_parse_error(message1 , &l);
+  test_oracle_check("la fonction print_parse_error, Erreur de syntaxe : vide (pas de lexème disponible pour localiser l'erreur)","Erreur de syntaxe : vide (pas de lexème disponible pour localiser l'erreur)");
   
   
   test_oracle_start(stdout);
-  print_parse_error(message2,&lex_list1);
-  test_oracle_check("la fonction print_parse_error capture bien que la liste est vide","Erreur de syntaxe : type invalide à la ligne 0, colonne 0");
-  queue_delete(lexems4, lexem_delete);
+  print_parse_error(message2, &lex_list);
+  test_oracle_check("la fonction print_parse_error, Erreur de syntaxe : type invalide à la ligne 0, colonne 0","Erreur de syntaxe : type invalide à la ligne 0, colonne 0");
+
+  list_delete(lex_list, lexem_delete);
 }
+
+
 
 
 
@@ -121,6 +151,9 @@ void test_lexem_parse() {
 int main(int argc, char *argv[]) {
   unit_test(argc, argv);
   core_test_lexem();
-  test_lexem_parse();
+  test_lexem_parse_peek();
+  test_lexem_advance();
+  test_next_lexem_is();
+  test_print_parse_error();
   exit(EXIT_SUCCESS);
 }

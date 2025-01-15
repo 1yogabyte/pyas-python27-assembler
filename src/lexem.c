@@ -61,6 +61,7 @@ int     lexem_delete( void *_lex ) {
   return 0; 
 }
 
+
 char *lexem_get_type(void *_lex) {
   lexem_t lex = _lex; 
   return lex->type;
@@ -125,11 +126,22 @@ lexem_t lexem_peek(list_t *lexems){
 // Retourne le premier lexème utile de la liste
 lexem_t lexem_advance(list_t *lexems){
   if(list_is_empty(*lexems)) return NULL;
+  lexem_t lexem = lexem_peek(lexems);
+  if(lexem == NULL) { // Si lexem est NULL, alors il n'y a plus de lexèmes utiles dans la liste
+    while(!list_is_empty(*lexems)) *lexems = list_del_first(*lexems, lexem_delete);
+    return NULL;
+  }
 
-  lexem_t lexem = (*lexems)->content;
-  *lexems = (*lexems)->next; //avancer la liste
-  return lexem;
-} 
+  lexem_t tmp = list_first(*lexems);
+  while(lexem_type(tmp, "comment") || lexem_type(tmp, "blank")){
+    *lexems = list_del_first(*lexems, lexem_delete);
+    if (list_is_empty(*lexems)) return NULL;
+    tmp = list_first(*lexems);
+  }
+  // if(!list_is_empty(*lexems)) *lexems = list_del_first(*lexems, lexem_delete); // Delete the last tmp variable before returning
+
+  return tmp;
+}
 
 // Determiner si le prochain lexème utile est bien du type demande
 int next_lexem_is(list_t *lexems, char *type){
