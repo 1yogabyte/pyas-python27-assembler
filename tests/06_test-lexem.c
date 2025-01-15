@@ -87,7 +87,8 @@ void test_lexem_parse() {
   test_assert(strcmp(lexem_get_type(result1), "blank") == 0, "lexem_advance retourne le premier lexem valide");
   test_assert(strcmp(lexem_get_value(result1), " ") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
 
-  
+  //le test pour next_lexem_is
+  test_assert(next_lexem_is(&lex_list, "comment") == 1,"lexem est de type demandé");
 
   list_delete(lex_list, lexem_delete);
 
