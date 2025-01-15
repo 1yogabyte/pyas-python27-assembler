@@ -30,7 +30,31 @@ int parse_prologue(list_t *lexems){
     if(parse_set_directives(lexems) != 0) return -1;
     if(parse_interned_strings(lexems) != 0) return -1;
     if(parse_constants(lexems) != 0) return -1;
-    if(parse_names(lexems) != 0) return -1;
+
+    list_t lexems_copie_names = list_new();
+    lexems_copie_names = *lexems;
+    if(parse_names(&lexems_copie_names) == 0){
+        parse_names(lexems);
+    }
+
+    list_t lexems_copie_varnames = list_new();
+    lexems_copie_varnames = *lexems;
+    if(parse_names(&lexems_copie_varnames) == 0){
+        parse_varnames(lexems);
+    }
+
+    list_t lexems_copie_freevars = list_new();
+    lexems_copie_freevars = *lexems;
+    if(parse_names(&lexems_copie_freevars) == 0){
+        parse_freevars(lexems);
+    }
+
+    list_t lexems_copie_cellvars = list_new();
+    lexems_copie_cellvars = *lexems;
+    if(parse_names(&lexems_copie_cellvars) == 0){
+        parse_cellvars(lexems);
+    }
+
     return 0;
 }
 
@@ -42,6 +66,28 @@ int parse_set_directives(list_t *lexems){
     if(parse_set_flags(lexems) != 0) return -1;
     if(parse_set_filename(lexems) != 0) return -1;
     if(parse_set_name(lexems) != 0) return -1;
+
+    list_t lexems_copie_set_source_size = list_new();
+    lexems_copie_set_source_size = *lexems;
+    if(parse_set_source_size(&lexems_copie_set_source_size) == 0){
+        parse_set_source_size(lexems);
+    }
+
+    if(parse_set_stack_size(lexems) != 0) return -1;
+    if(parse_set_arg_count(lexems) != 0) return -1;
+
+    list_t lexems_copie_set_kwonly_arg_count = list_new();
+    lexems_copie_set_kwonly_arg_count = *lexems;
+    if(parse_set_kwonly_arg_count(&lexems_copie_set_kwonly_arg_count) == 0){
+        parse_set_kwonly_arg_count(lexems);
+    }
+
+    list_t lexems_set_posonly_arg_count = list_new();
+    lexems_set_posonly_arg_count = *lexems;
+    if(parse_set_posonly_arg_count(&lexems_set_posonly_arg_count) == 0){
+        parse_set_posonly_arg_count(lexems);
+    }
+
     return 0;
 }
 
