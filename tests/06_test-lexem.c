@@ -92,7 +92,28 @@ void test_lexem_parse() {
 
   list_delete(lex_list, lexem_delete);
 
+
+  //le test pour lex_parse_error
+  list_t lexems3= NULL;
+  char *message1= "vide";
+  char *message2= "type invalide";
+  queue_t lexems4 = queue_new();
+  lexem_t blank_lexem4 = lexem_new("blanc", "", 0, 0);
+  lexems4 = enqueue(lexems4, blank_lexem4);
+  list_t lex_list1 = queue_to_list( lexems4 );
+  test_oracle_start(stdout);
+  print_parse_error(message1,&lexems3);
+  test_oracle_check("la fonction print_parse_error capture bien que la liste est vide","Erreur de syntaxe : vide (pas de lexème disponible pour localiser l'erreur)");
+  
+  
+  test_oracle_start(stdout);
+  print_parse_error(message2,&lex_list1);
+  test_oracle_check("la fonction print_parse_error capture bien que la liste est vide","Erreur de syntaxe : type invalide à la ligne 0, colonne 0");
+  queue_delete(lexems4, lexem_delete);
 }
+
+
+
 
 
 

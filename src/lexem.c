@@ -142,16 +142,16 @@ int next_lexem_is(list_t *lexems, char *type){
 // Affihcerle meassage d'erreur msg en le situant grace aux coordonnées du lexème en tete de la liste *lexems
 void print_parse_error(char *msg, list_t *lexems){
   if(lexems ==  NULL || *lexems == NULL){
-    fprintf(stderr, "Erreur de syntaxe : %s (pas de lexème disponible pour localiser l'erreur)\n", msg);
+    printf("Erreur de syntaxe : %s (pas de lexème disponible pour localiser l'erreur)\n", msg);
     return;
   }
 
   lexem_t lexem = (*lexems)->content;
   if( lexem == NULL){
-    fprintf(stderr, "Erreur de syntaxe : %s (lexème invalide)\n", msg);
+    printf("Erreur de syntaxe : %s (lexème invalide)", msg);
   }
 
-  fprintf(stderr, "Erreur de syntaxe : %s à la ligne %d, colonne %d", msg, lexem->line, lexem->column);
+  printf( "Erreur de syntaxe : %s à la ligne %d, colonne %d", msg, lexem->line, lexem->column);
 }
 
 
