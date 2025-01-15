@@ -24,6 +24,7 @@ extern "C" {
 #include <pyas/regexp.h>
 #include <pyas/lex.h>
 #include <unitest/unitest.h>
+#include <pyas/parse.h>
 
 #ifdef __cplusplus
 }

@@ -6,4 +6,7 @@
 	"debug.onTaskErrors": "showErrors",
 	"C_Cpp.intelliSenseEngine": "default",
 	"C_Cpp.errorSquiggles": "disabled",
+	"files.associations": {
+		"stdio.h": "c"
+	},
 }
