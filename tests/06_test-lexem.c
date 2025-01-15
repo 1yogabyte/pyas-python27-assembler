@@ -5,8 +5,7 @@
 #include <unistd.h>
 
 
-#include <pyas/lexem.h>
-#include <unitest/unitest.h>
+#include <pyas/all.h>
 
 void core_test_lexem() {
   test_suite("Test des fonctions lexem");
@@ -42,30 +41,29 @@ void core_test_lexem() {
   test_oracle_check("The lexem is printed correctly","[1:0:IDENTIFIER] my_var");
  
   lexem_delete(lex);  
-  // Ajouter des lexèmes à la liste
-   list_t lexems = NULL;
-    lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
-    lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
-    lexem_t valid_lexem = lexem_new("IDENTIFIER", "my_var", 2, 0);
-
-    lexems=list_add_first( blank_lexem,lexems);
-    lexems=list_add_first( comment_lexem,lexems);
-    lexems=list_add_first( valid_lexem,lexems);
-
-   
-    lexem_t result = lexem_peek(&lexems); 
-    test_assert(result != NULL, "lexem_peek retourne un lexème valide");
-    test_assert(strcmp(lexem_get_type(result), "IDENTIFIER") == 0, "lexem_peek trouve le premier lexème non-blank et non-comment");
-    test_assert(strcmp(lexem_get_value(result), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
-
-    
-    lexem_delete(blank_lexem);
-    lexem_delete(comment_lexem);
-    lexem_delete(valid_lexem);
-    list_delete(lexems,lexem_delete);
 
 }
 
+void test_lexem_parse() {
+  
+  queue_t lexems = queue_new();
+  lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
+  lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
+  lexem_t valid_lexem = lexem_new("IDENTIFIER", "my_var", 2, 0);
+
+  lexems = enqueue(lexems, blank_lexem);
+  lexems = enqueue(lexems, comment_lexem);
+  lexems = enqueue(lexems, valid_lexem);
+
+  
+  lexem_t result = lexem_peek(&lexems); 
+  test_assert(result != NULL, "lexem_peek retourne un lexème valide");
+  test_assert(strcmp(lexem_get_type(result), "IDENTIFIER") == 0, "lexem_peek trouve le premier lexème non-blank et non-comment");
+  test_assert(strcmp(lexem_get_value(result), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
+
+  queue_delete(lexems, lexem_delete);
+
+}
 
 
 
@@ -73,5 +71,6 @@ void core_test_lexem() {
 int main(int argc, char *argv[]) {
   unit_test(argc, argv);
   core_test_lexem();
+  test_lexem_parse();
   exit(EXIT_SUCCESS);
 }
