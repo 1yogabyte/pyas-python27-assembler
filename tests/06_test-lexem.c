@@ -45,7 +45,8 @@ void core_test_lexem() {
 }
 
 void test_lexem_parse() {
-  
+
+  //test lexem_peek
   queue_t lexems = queue_new();
   lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
   lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
@@ -62,6 +63,33 @@ void test_lexem_parse() {
   test_assert(strcmp(lexem_get_value(result), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
 
   queue_delete(lexems, lexem_delete);
+
+  //test lexem_advance
+  queue_t lexems1 = queue_new();
+  lexem_t blank_lexem1 = lexem_new("blank", " ", 0, 0);
+  lexem_t comment_lexem1 = lexem_new("comment", "# Commentaire", 1, 0);
+  lexem_t valid_lexem1 = lexem_new("IDENTIFIER", "my_var", 2, 0);
+
+  lexems1 = enqueue(lexems1, blank_lexem1);
+  lexems1 = enqueue(lexems1, comment_lexem1);
+  lexems1 = enqueue(lexems1, valid_lexem1);
+
+  list_t lex_list = queue_to_list( lexems1 );
+  
+  INFO( "Liste: " ); list_print( lex_list, lexem_print ); printf( "\n" );
+
+  lexem_t result1 = lexem_advance(&lex_list); 
+
+  INFO( "Liste: " ); list_print( lex_list, lexem_print ); printf( "\n" );
+  INFO( "result1: " ); lexem_print( result1 ); printf( "\n" );  
+
+  test_assert(result1 != NULL, "lexem_advance retourne un lexème valide");
+  test_assert(strcmp(lexem_get_type(result1), "blank") == 0, "lexem_advance retourne le premier lexem valide");
+  test_assert(strcmp(lexem_get_value(result1), " ") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
+
+  
+
+  list_delete(lex_list, lexem_delete);
 
 }
 
