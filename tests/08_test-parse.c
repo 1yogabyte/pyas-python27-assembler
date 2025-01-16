@@ -52,9 +52,6 @@ void test_parse_list(){
 
 }
 
-void test_parse_constant(){
-
-}
 
 
 void test_parse_constant(){
