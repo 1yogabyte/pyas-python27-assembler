@@ -25,6 +25,7 @@ extern "C" {
 #include <pyas/lex.h>
 #include <unitest/unitest.h>
 #include <pyas/parse.h>
+#include <pyas/pyobj.h>
 
 #ifdef __cplusplus
 }
