@@ -91,7 +91,7 @@ void test_lexem_advance(){
   test_assert(strcmp(lexem_get_type(result1), "IDENTIFIER") == 0, "lexem_advance retourne le premier lexem valide");
   test_assert(strcmp(lexem_get_value(result1), "my_var") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
   
-
+  lexem_delete(result1);
   list_delete(lex_list, lexem_delete);
 } 
 
@@ -102,18 +102,28 @@ void test_next_lexem_is(){
   lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
   lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
   lexem_t valid_lexem = lexem_new("IDENTIFIER", "my_var", 2, 0);
+  lexem_t valid_lexem2 = lexem_new("integer", "123", 3, 0);
 
   lexems = enqueue(lexems, blank_lexem);
   lexems = enqueue(lexems, comment_lexem);
   lexems = enqueue(lexems, valid_lexem);
-
+  lexems = enqueue(lexems, valid_lexem2);
   list_t lex_list = queue_to_list(lexems);
-  list_print(lex_list, lexem_print);
+
+  // ignore blank and comment and result 1 consumes IDENTIFIER
   lexem_t result1 = lexem_advance(&lex_list); 
 
-  lexem_print(result1);
-  list_print(lex_list, lexem_print); // !!! A MODIFIER faut maj fonction lexem_advance pour supprimer le lexem qui est prise pas result1
-  test_assert(next_lexem_is(&lex_list, "IDENTIFIER") == 1, "lexem est de type demandé");
+  // should retrun integer as next lexem
+  test_assert(next_lexem_is(&lex_list, "integer") == 1, "lexem est de type demandé");
+
+  // consume integer
+  lexem_t result2 = lexem_advance(&lex_list);
+
+  // End of list in lex_list so should return -1 for NULL
+  test_assert(next_lexem_is(&lex_list, NULL) == -1, "lexem n'est pas de type demandé");
+
+  lexem_delete(result1);
+  lexem_delete(result2);
   list_delete(lex_list, lexem_delete);
 }
 
