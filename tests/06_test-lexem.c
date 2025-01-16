@@ -47,6 +47,8 @@ void core_test_lexem() {
 void test_lexem_parse_peek() {
 
   //test lexem_peek
+  test_suite("Test des lexem_peek");
+  test_suite("blank ,comment,IDENTIFIER");
   queue_t lexems = queue_new();
   lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
   lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
@@ -64,11 +66,39 @@ void test_lexem_parse_peek() {
   test_assert(strcmp(lexem_get_value(result), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
 
   list_delete(lex_list, lexem_delete);
+
+  test_suite("Seulement blank");
+  queue_t lexems2 = queue_new();
+  lexem_t blank_lexem2 = lexem_new("blank", "", 0, 0);
+  lexems2 = enqueue(lexems2, blank_lexem2);
+  list_t lex_list2 = queue_to_list(lexems2);
+
+  lexem_t result2 = lexem_peek(&lex_list2);
+  test_assert(result2 == NULL, "lexem_peek retourne NULL si la liste ne contient que des lexèmes blancs ou des commentaires");
+  list_delete(lex_list2, lexem_delete);
+
+
+  test_suite("one valid lexem");
+  queue_t lexems3 = queue_new();
+  lexem_t valid_lexem3 = lexem_new("IDENTIFIER", "my_var", 2, 0);
+  lexems3 = enqueue(lexems3, valid_lexem3);
+  list_t lex_list3 = queue_to_list(lexems3);
+
+  lexem_t result3 = lexem_peek(&lex_list3);
+  test_assert(result3 != NULL, "lexem_peek retourne un lexème valide");
+  test_assert(strcmp(lexem_get_type(result3), "IDENTIFIER") == 0, "lexem_peek trouve le premier lexème non-blank et non-comment");
+  test_assert(strcmp(lexem_get_value(result3), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
+
+  list_delete(lex_list3, lexem_delete);
+
+
 }
 
 void test_lexem_advance(){
 
   //test lexem_advance
+  test_suite("Test des lexem_advance");
+  test_suite("blank ,comment,IDENTIFIER");
   queue_t lexems1 = queue_new();
   lexem_t blank_lexem1 = lexem_new("blank", " ", 0, 0);
   lexem_t comment_lexem1 = lexem_new("comment", "# Commentaire", 1, 0);
@@ -93,6 +123,30 @@ void test_lexem_advance(){
   
   lexem_delete(result1);
   list_delete(lex_list, lexem_delete);
+
+
+  test_suite("Seulement blank");
+  queue_t q = queue_new();
+  lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
+  q = enqueue(q, blank_lexem);
+  lex_list = queue_to_list(q);
+  lexem_advance(&lex_list);
+  test_assert(list_is_empty(lex_list), "lexem_advance ignore les lexèmes blancs");
+  list_delete(lex_list, lexem_delete);
+
+  test_suite("Liste one valid lexem");
+  queue_t q2 = queue_new();
+  lexem_t valid_lexem = lexem_new("IDENTIFIER", "my_var", 2, 0);
+  q2 = enqueue(q2, valid_lexem);
+  lex_list = queue_to_list(q2);
+  lexem_t result2 = lexem_advance(&lex_list);
+  test_assert(result2 != NULL, "lexem_advance retourne un lexème valide");
+  test_assert(strcmp(lexem_get_type(result2), "IDENTIFIER") == 0, "lexem_advance retourne le premier lexem valide");
+  test_assert(strcmp(lexem_get_value(result2), "my_var") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
+  lexem_delete(result2);
+  list_delete(lex_list, lexem_delete);
+
+  
 } 
 
 void test_next_lexem_is(){
@@ -110,14 +164,19 @@ void test_next_lexem_is(){
   lexems = enqueue(lexems, valid_lexem2);
   list_t lex_list = queue_to_list(lexems);
 
-  // ignore blank and comment and result 1 consumes IDENTIFIER
-  lexem_t result1 = lexem_advance(&lex_list); 
+
 
   // should retrun integer as next lexem
-  test_assert(next_lexem_is(&lex_list, "integer") == 1, "lexem est de type demandé");
+  test_assert(next_lexem_is(&lex_list, "IDENTIFIER") == 1, "lexem est de type IDENTIFIER");
+
+  // consume IDENTIFIER
+  lexem_t result2 = lexem_advance(&lex_list);
+
+  // should return integer as next lexem
+  test_assert(next_lexem_is(&lex_list, "integer") == 1, "lexem est de type integer");
 
   // consume integer
-  lexem_t result2 = lexem_advance(&lex_list);
+  lexem_t result1 = lexem_advance(&lex_list);
 
   // End of list in lex_list so should return -1 for NULL
   test_assert(next_lexem_is(&lex_list, NULL) == -1, "lexem n'est pas de type demandé");
@@ -149,12 +208,6 @@ void test_print_parse_error(){
 
   list_delete(lex_list, lexem_delete);
 }
-
-
-
-
-
-
 
 
 

@@ -105,22 +105,26 @@ int lexem_value ( lexem_t lex , char * value) {
 /* Fonctions pour l'analyse syntaxique */
 
 // Filtrer les blancs et les commentaires
-lexem_t lexem_peek(list_t *lexems){
-  if(lexems == NULL || *lexems == NULL){
+lexem_t lexem_peek(list_t *lexems) {
+  if (lexems == NULL || *lexems == NULL) {
     printf("Erreur : La liste des lexèmes est vide ou invalide\n");
     return NULL;
   }
-  list_t pmaillon = *lexems;
-  lexem_t lexem = pmaillon->content;
-  while(! list_is_empty(pmaillon) && (!strcmp(lexem->type, "comment") || !strcmp(lexem->type, "blank"))){
-    pmaillon = pmaillon->next;
-    lexem = pmaillon->content;
+
+  list_t current = *lexems;
+  while (!list_is_empty(current)) {
+    lexem_t lex = list_first(current);
+    if (strcmp(lexem_get_type(lex), "blank") != 0 && strcmp(lexem_get_type(lex), "comment") != 0) {
+      return lex;
+    }
+    current = list_next(current);
   }
-  if(list_is_empty(pmaillon)){
-    printf("Pas d'éléments valides dans la liste\n");
-    return NULL;
+
+  if (list_is_empty(current)) {
+    printf("Erreur : Tous les lexèmes sont des blancs ou des commentaires\n");
   }
-  return lexem;
+
+  return NULL;
 }
 
 // Retourne le premier lexème utile de la liste
@@ -134,14 +138,20 @@ lexem_t lexem_advance(list_t *lexems) {
   }
 
   lexem_t tmp = list_first(*lexems);
-  while (lexem_type(tmp, "comment") || lexem_type(tmp, "blank")) {
+  while (tmp && (lexem_type(tmp, "comment") || lexem_type(tmp, "blank"))) {
     *lexems = list_del_first(*lexems, lexem_delete);
-    if (list_is_empty(*lexems)) return NULL;
     tmp = list_first(*lexems);
   }
 
-  lexem = lexem_new(tmp->type, tmp->value, tmp->line, tmp->column);
+  if (!tmp) {
+    printf("Pas d'éléments valides dans la liste\n");
+    return NULL;
+  }
+
+  lexem = lexem_new(lexem_get_type(lexem), lexem_get_value(lexem), lexem_get_line(lexem), lexem_get_column(lexem));
   *lexems = list_del_first(*lexems, lexem_delete);
+
+
   return lexem;
 }
 
@@ -149,7 +159,8 @@ lexem_t lexem_advance(list_t *lexems) {
 int next_lexem_is(list_t *lexems, char *type){
   if(list_is_empty(*lexems)) return -1;
 
-  lexem_t lexem = (*lexems)->content;
+  lexem_t lexem = lexem_peek(lexems);
+  if (lexem == NULL) return -1;
   return lexem_type(lexem, type);
 }
 

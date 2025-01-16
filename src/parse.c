@@ -808,26 +808,16 @@ int parse_insn(list_t *lexems) {
 int parse_eol(list_t *lexems) {
     printf("Parsing end of line :\n");
 
-    while (next_lexem_is(lexems, "blank") == 1) {
-        lexem_advance(lexems);
-    }
-
-    if (next_lexem_is(lexems, "comment") == 1) {
-        lexem_advance(lexems);
+    if(list_is_empty(*lexems)) {
+        return 0;
     }
 
     if (next_lexem_is(lexems, "newline") == 1) {
-        lexem_advance(lexems);
-        while (next_lexem_is(lexems, "blank") == 1) {
-            lexem_advance(lexems);
-        }
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
         return 0;
     }
 
     return -1;
 }
-
-
-
-
 
