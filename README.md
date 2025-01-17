@@ -110,6 +110,46 @@ make tests/06_test-lexem.exe@check
 make tests/07_test-lex.exe@check
 ```
 
+## Livrable 3
+
+### Description
+
+Dans cette partie, nous devons vérifier si les phrases formeés par les mots du code assembleur sont correctes. L'objectif est de faire una analyse syntaxique sur la liste de lexèmes qu'on a obtenue par le lexer et d'effectuer une construction d'un objet Python.
+
+### Avancement
+
+Nous avons créer les fonctions parse_blabla (parse.c et parse.h) pour analyser les grammaire spécifique liée au code assembleur et effectué les tests unitaires pour le fonctionnement des fonctions (08_test-parse.c). Ensuite, on a construit une structure sur l'objet python et crée les fonctions correspondantes (ex. pyobj_new, pyobj_delete, etc.) mais nous n'avons pas assez de temps pour faire des tests complets. En conclusion, on n'a pas réussit de terminer cette partie.
+
+### Compilation et exécution
+
+Pour compiler le code de cette section, exécutez la commande suivante dans le terminal :
+
+```bash
+make
+```
+Pour le parser, il n'est pas vraiment marché. Nous avons mis en commentaire les fonctions qu'on n'a pas encore testé.
+```bash
+./progs/parser.exe 'test-data/lex/regexp_file.txt' 'test-data/lex/source/totor_1.pys' # Fichier definition et Fichier source respectivement
+```
+#### Test
+
+Ce test contient les tests pour les fonctions `parse` ainsi que la fonction `pyobj_new` qui crée un objet Python avec le type spécifique.
+
+```bash
+make tests/08_test-parse.exe@check
+make tests/09_test-pyobj.exe@check
+```
+
+# Livrable 4
+
+### Description
+
+Dans cette section, les objectifs sont de générer le bytecode pour la VM Python à partir des instructions de la section .text, de générer lnotab et de sérialiser l'objet Python.
+
+### Avancement
+
+Nous n'avons pas travaillé jusqu'à cette partie en raision de la contrainte du temps.
+
 ## Gestion du projet
 
 Pour suivre l'avancement de notre projet, nous utilisons un outil appelé nTask. Cet outil nous permet de suivre et de répartir notre travail entre les membres de l'équipe. Grâce à nTask, nous pouvons gérer nos tâches, fixer des échéances et collaborer efficacement.
