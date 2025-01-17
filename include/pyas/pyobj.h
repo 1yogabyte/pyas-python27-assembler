@@ -8,7 +8,15 @@ extern "C" {
 #include <pyas/all.h>
 #include <stdint.h>
 
+// Définition des types d'objets comme macros
+#define PYOBJ_LIST       1
+#define PYOBJ_STRING     2
+#define PYOBJ_CODEBLOCK  3
+#define PYOBJ_NUMBER     4
+#define PYOBJ_UNKNOWN    0
 typedef unsigned int pyobj_type;
+
+
 struct pyobj_t;
 typedef struct pyobj *pyobj_t;
 
