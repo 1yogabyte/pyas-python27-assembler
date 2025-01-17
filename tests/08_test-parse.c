@@ -533,21 +533,91 @@ void test_parse_set_name(){
 
 }
 
-
+// ⟨set-filename⟩ : := {‘dir::set’} {‘blank’} {‘filename’} {‘blank’} {‘string’} ⟨eol⟩
 void test_parse_set_filename(){
+   queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("filename", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("string", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_filename(&l) == 0, "valide pour parse set name");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_filename(&l1) == -1, "valide pour parse name");
+    list_delete(l1,lexem_delete);
 
 }
-
+// ⟨set-flags⟩ : := {‘dir::set’} {‘blank’} {‘flags’} {‘blank’} {‘integer::hex’} ⟨eol⟩
 void test_parse_set_flags(){
+  queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("flags", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("integer::hex", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_flags(&l) == 0, "valide pour parse set name");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_flags(&l1) == -1, "valide pour parse name");
+    list_delete(l1,lexem_delete);
 
 }
 
 
 void test_parse_set_version_pyvm(){
+  queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("version_pyvm", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("integer::dec", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_version_pyvm(&l) == 0, "valide pour parse set name");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_version_pyvm(&l1) == -1, "valide pour parse pyvm");
+    list_delete(l1,lexem_delete);
 
 }
-
+// ⟨set-directives⟩ : := ⟨set-version-pyvm⟩ ⟨set-flags⟩ ⟨set-filename⟩ ⟨set-name⟩ [⟨set-source-size⟩] ⟨set-stack-size⟩ ⟨set-arg-count⟩ [set-kwonly-arg-count] [set-posonly-arg-count]
 void test_parse_set_directives(){
+  
 
 }
 
