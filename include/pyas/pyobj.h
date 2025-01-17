@@ -84,6 +84,10 @@ struct pyobj {
 };
 
 
+pyobj_t pyobj_new(pyobj_type type);
+int pyobj_get_type (pyobj_t obj);
+void pyobj_delete(pyobj_t obj);
+
 #ifdef __cplusplus
 }
 #endif

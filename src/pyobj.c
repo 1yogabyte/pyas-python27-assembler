@@ -35,18 +35,21 @@ pyobj_t pyobj_new(pyobj_type type) {
             break;
 
         case PYOBJ_NUMBER:
-            // Par défaut, on initialise à un entier 32 bits avec la valeur 0
             obj->py.number.integer = 0;
             break;
 
         default:
-            obj->type = PYOBJ_UNKNOWN; // Type inconnu
+            obj->type = PYOBJ_UNKNOWN; 
             break;
     }
 
     return obj;
 }
-        
+
+int pyobj_get_type (pyobj_t obj)
+{
+    return obj->type;
+}  
 
 void pyobj_delete(pyobj_t obj) {
     if (!obj) {
