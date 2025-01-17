@@ -353,65 +353,644 @@ void test_parse_constants(){
 
 }
 
-void test_internded_strings(){
+// {‘dir::interned’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
+void test_interned_strings(){
+  list_t lexems20=list_new();
+  queue_t q20 = queue_new();
+  q20 = enqueue(q20, lexem_new("dir::interned", " ", 2, 2));
+  q20 = enqueue(q20,lexem_new("newline", " ", 1, 0));
+  lexems20 = queue_to_list(q20);
+  test_assert(parse_interned_strings(&lexems20)==0,"le test pour parse_interned_strings sans string et eol passe");
+  list_delete(lexems20,lexem_delete);
 
-    // {‘dir::interned’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
+  list_t lexems21=list_new();
+  queue_t q21 = queue_new();
+  q21 = enqueue(q21, lexem_new("dir::interned", " ", 2, 2));
+  q21 = enqueue(q21,lexem_new("newline", " ", 1, 0));
+  q21 = enqueue(q21,lexem_new("string", " ", 1, 1));
+  q21 = enqueue(q21,lexem_new("newline", " ", 1, 1));
+  lexems21 = queue_to_list(q21);
+  test_assert(parse_interned_strings(&lexems21)==0,"le test pour parse_interned_strings avec string et eol passe");
+  list_delete(lexems21,lexem_delete);
+
 
 }
 
 void test_parse_set_posonly_arg_count(){
+  list_t lexems22=list_new();
+  queue_t q22 = queue_new();
+  q22 = enqueue(q22, lexem_new("dir::set", " ", 2, 2));
+  q22 = enqueue(q22,lexem_new("blank", " ", 1, 0));
+  q22 = enqueue(q22,lexem_new("posonly_arg_count", " ", 1, 1));
+  q22 = enqueue(q22,lexem_new("blank", " ", 1, 1));
+  q22 = enqueue(q22,lexem_new("integer::dec", " ", 1, 1));
+  q22 = enqueue(q22,lexem_new("newline", " ", 1, 1));
+  lexems22 = queue_to_list(q22);
+  test_assert(parse_set_posonly_arg_count(&lexems22)==0,"le test pour parse_set_posonly_arg_count avec blanc passe");
+  list_delete(lexems22,lexem_delete);
 
+  list_t lexems23=list_new();
+  queue_t q23 = queue_new();
+  q23 = enqueue(q23, lexem_new("dir::set", " ", 2, 2));
+  q23 = enqueue(q23,lexem_new("posonly_arg_count", " ", 1, 1));
+  q23 = enqueue(q23,lexem_new("integer::dec", " ", 1, 1));
+  lexems23 = queue_to_list(q23);
+  test_assert(parse_set_posonly_arg_count(&lexems23)==0,"le test pour parse_set_posonly_arg_count sans blanc passe");
+  list_delete(lexems23,lexem_delete);
+
+  list_t lexems24=list_new();
+  queue_t q24 = queue_new();
+  q24 = enqueue(q24, lexem_new("dir::set", " ", 2, 2));
+  q24 = enqueue(q24,lexem_new("blank", " ", 1, 0));
+  q24 = enqueue(q24,lexem_new("integer::dec", " ", 1, 1));
+  q24 = enqueue(q24,lexem_new("newline", " ", 1, 1));
+  lexems24 = queue_to_list(q24);
+  test_assert(parse_set_posonly_arg_count(&lexems24)==-1,"le test pour parse_set_posonly_arg_count echoue");
+  list_delete(lexems24,lexem_delete);
 }
 
+// ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_kwonly_arg_count(){
+  list_t lexems25=list_new();
+  queue_t q25 = queue_new();
+  q25 = enqueue(q25, lexem_new("dir::set", " ", 2, 2));
+  q25 = enqueue(q25,lexem_new("blank", " ", 1, 0));
+  q25 = enqueue(q25,lexem_new("kwonly_arg_count", " ", 1, 1));
+  q25 = enqueue(q25,lexem_new("blank", " ", 1, 1));
+  q25 = enqueue(q25,lexem_new("integer::dec", " ", 1, 1));
+  q25 = enqueue(q25,lexem_new("newline", " ", 1, 1));
+  lexems25 = queue_to_list(q25);
+  test_assert(parse_set_kwonly_arg_count(&lexems25)==0,"le test pour parse_set_kwonly_arg_count avec blanc passe");
+  list_delete(lexems25,lexem_delete);
+
+  list_t lexems26=list_new();
+  queue_t q26 = queue_new();
+  q26 = enqueue(q26, lexem_new("dir::set", " ", 2, 2));
+  q26 = enqueue(q26,lexem_new("kwonly_arg_count", " ", 1, 1));
+  q26 = enqueue(q26,lexem_new("integer::dec", " ", 1, 1));
+  lexems26 = queue_to_list(q26);
+  test_assert(parse_set_kwonly_arg_count(&lexems26)==0,"le test pour parse_set_kwonly_arg_count sans blanc passe");
+  list_delete(lexems26,lexem_delete);
+
+  list_t lexems27=list_new();
+  queue_t q27 = queue_new();
+  q27 = enqueue(q27, lexem_new("dir::set", " ", 2, 2));
+  q27 = enqueue(q27,lexem_new("blank", " ", 1, 0));
+  q27 = enqueue(q27,lexem_new("integer::dec", " ", 1, 1));
+  q27 = enqueue(q27,lexem_new("newline", " ", 1, 1));
+  lexems27 = queue_to_list(q27);
+  test_assert(parse_set_kwonly_arg_count(&lexems27)==-1,"le test pour parse_set_kwonly_arg_count echoue");
+  list_delete(lexems27,lexem_delete);
 
 }
 
 void test_parse_set_arg_count(){
 
+  list_t lexems28=list_new();
+  queue_t q28 = queue_new();
+  q28 = enqueue(q28, lexem_new("dir::set", " ", 2, 2));
+  q28 = enqueue(q28,lexem_new("blank", " ", 1, 0));
+  q28 = enqueue(q28,lexem_new("arg_count", " ", 1, 1));
+  q28 = enqueue(q28,lexem_new("blank", " ", 1, 1));
+  q28 = enqueue(q28,lexem_new("integer::dec", " ", 1, 1));
+  q28 = enqueue(q28,lexem_new("newline", " ", 1, 1));
+  lexems28 = queue_to_list(q28);
+  test_assert(parse_set_arg_count(&lexems28)==0,"le test pour parse_set_arg_count avec blanc passe");
+  list_delete(lexems28,lexem_delete);
+
+  list_t lexems29=list_new();
+  queue_t q29 = queue_new();
+  q29 = enqueue(q29, lexem_new("dir::set", " ", 2, 2));
+  q29 = enqueue(q29,lexem_new("arg_count", " ", 1, 1));
+  q29 = enqueue(q29,lexem_new("integer::dec", " ", 1, 1));
+  lexems29 = queue_to_list(q29);
+  test_assert(parse_set_arg_count(&lexems29)==0,"le test pour parse_set_arg_count sans blanc passe");
+  list_delete(lexems29,lexem_delete);
+
+  list_t lexems30=list_new();
+  queue_t q30 = queue_new();
+  q30 = enqueue(q30, lexem_new("dir::set", " ", 2, 2));
+  q30 = enqueue(q30,lexem_new("blank", " ", 1, 0));
+  q30 = enqueue(q30,lexem_new("integer::dec", " ", 1, 1));
+  q30 = enqueue(q30,lexem_new("newline", " ", 1, 1));
+  lexems30 = queue_to_list(q30);
+  test_assert(parse_set_arg_count(&lexems30)==-1,"le test pour parse_set_arg_count echoue");
+  list_delete(lexems30,lexem_delete);
+
 }
 
+// ⟨set-stack-size⟩ : := {‘dir::set’} {‘blank’} {‘stack_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_stack_size(){
+  list_t lexems31=list_new();
+  queue_t q31 = queue_new();
+  q31 = enqueue(q31, lexem_new("dir::set", " ", 2, 2));
+  q31 = enqueue(q31,lexem_new("blank", " ", 1, 0));
+  q31 = enqueue(q31,lexem_new("stack_size", " ", 1, 1));
+  q31 = enqueue(q31,lexem_new("blank", " ", 1, 1));
+  q31 = enqueue(q31,lexem_new("integer::dec", " ", 1, 1));
+  q31 = enqueue(q31,lexem_new("newline", " ", 1, 1));
+  lexems31 = queue_to_list(q31);
+  test_assert(parse_set_stack_size(&lexems31)==0,"le test pour parse_set_stack_size avec blanc passe");
+  list_delete(lexems31,lexem_delete);
 
+  list_t lexems32=list_new();
+  queue_t q32 = queue_new();
+  q32 = enqueue(q32, lexem_new("dir::set", " ", 2, 2));
+  q32 = enqueue(q32,lexem_new("stack_size", " ", 1, 1));
+  q32 = enqueue(q32,lexem_new("integer::dec", " ", 1, 1));
+  lexems32 = queue_to_list(q32);
+  test_assert(parse_set_stack_size(&lexems32)==0,"le test pour parse_set_stack_size sans blanc passe");
+  list_delete(lexems32,lexem_delete);
+
+  list_t lexems33=list_new();
+  queue_t q33 = queue_new();
+  q33 = enqueue(q33, lexem_new("dir::set", " ", 2, 2));
+  q33 = enqueue(q33,lexem_new("blank", " ", 1, 0));
+  q33 = enqueue(q33,lexem_new("integer::dec", " ", 1, 1));
+  q33 = enqueue(q33,lexem_new("newline", " ", 1, 1));
+  lexems33 = queue_to_list(q33);
+  test_assert(parse_set_stack_size(&lexems33)==-1,"le test pour parse_set_stack_size echoue");
+  list_delete(lexems33,lexem_delete);
+  
 }
 
-
+// ⟨set-source-size⟩ : := {‘dir::set’} {‘blank’} {‘source_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_source_size(){
+  list_t lexems34=list_new();
+  queue_t q34 = queue_new();
+  q34 = enqueue(q34, lexem_new("dir::set", " ", 2, 2));
+  q34 = enqueue(q34,lexem_new("blank", " ", 1, 0));
+  q34 = enqueue(q34,lexem_new("source_size", " ", 1, 1));
+  q34 = enqueue(q34,lexem_new("blank", " ", 1, 1));
+  q34 = enqueue(q34,lexem_new("integer::dec", " ", 1, 1));
+  q34 = enqueue(q34,lexem_new("newline", " ", 1, 1));
+  lexems34 = queue_to_list(q34);
+  test_assert(parse_set_source_size(&lexems34)==0,"le test pour parse_set_source_size avec blanc passe");
+  list_delete(lexems34,lexem_delete);
+
+  list_t lexems35=list_new();
+  queue_t q35 = queue_new();
+  q35 = enqueue(q35, lexem_new("dir::set", " ", 2, 2));
+  q35 = enqueue(q35,lexem_new("source_size", " ", 1, 1));
+  q35 = enqueue(q35,lexem_new("integer::dec", " ", 1, 1));
+  lexems35 = queue_to_list(q35);
+  test_assert(parse_set_source_size(&lexems35)==0,"le test pour parse_set_source_size sans blanc passe");
+  list_delete(lexems35,lexem_delete);
+
+  list_t lexems36=list_new();
+  queue_t q36 = queue_new();
+  q36 = enqueue(q36, lexem_new("dir::set", " ", 2, 2));
+  q36 = enqueue(q36,lexem_new("blank", " ", 1, 0));
+  q36 = enqueue(q36,lexem_new("integer::dec", " ", 1, 1));
+  q36 = enqueue(q36,lexem_new("newline", " ", 1, 1));
+  lexems36 = queue_to_list(q36);
+  test_assert(parse_set_source_size(&lexems36)==-1,"le test pour parse_set_source_size echoue");
+  list_delete(lexems36,lexem_delete);
 
 }
 
-
+// ⟨set-name⟩ : := {‘dir::set’} {‘blank’} {‘name’} {‘blank’} {‘string’} ⟨eol⟩
 void test_parse_set_name(){
+  list_t lexems37=list_new();
+  queue_t q37 = queue_new();
+  q37 = enqueue(q37, lexem_new("dir::set", " ", 2, 2));
+  q37 = enqueue(q37,lexem_new("blank", " ", 1, 0));
+  q37 = enqueue(q37,lexem_new("name", " ", 1, 1));
+  q37 = enqueue(q37,lexem_new("blank", " ", 1, 1));
+  q37 = enqueue(q37,lexem_new("string", " ", 1, 1));
+  q37 = enqueue(q37,lexem_new("newline", " ", 1, 1));
+  lexems37 = queue_to_list(q37);
+  test_assert(parse_set_name(&lexems37)==0,"le test pour parse_set_name avec blanc passe");
+  list_delete(lexems37,lexem_delete);
 
+  list_t lexems38=list_new();
+  queue_t q38 = queue_new();
+  q38 = enqueue(q38, lexem_new("dir::set", " ", 2, 2));
+  q38 = enqueue(q38,lexem_new("name", " ", 1, 1));
+  q38 = enqueue(q38,lexem_new("string", " ", 1, 1));
+  lexems38 = queue_to_list(q38);
+  test_assert(parse_set_name(&lexems38)==0,"le test pour parse_set_name sans blanc passe");
+  list_delete(lexems38,lexem_delete);
+
+  list_t lexems39=list_new();
+  queue_t q39 = queue_new();
+  q39 = enqueue(q39, lexem_new("dir::set", " ", 2, 2));
+  q39 = enqueue(q39,lexem_new("blank", " ", 1, 0));
+  q39 = enqueue(q39,lexem_new("string", " ", 1, 1));
+  q39 = enqueue(q39,lexem_new("newline", " ", 1, 1));
+  lexems39 = queue_to_list(q39);
+  test_assert(parse_set_name(&lexems39)==-1,"le test pour parse_set_name echoue");
+  list_delete(lexems39,lexem_delete);
 }
 
-
+// ⟨set-filename⟩ : := {‘dir::set’} {‘blank’} {‘filename’} {‘blank’} {‘string’} ⟨eol⟩
 void test_parse_set_filename(){
+  
+  list_t lexems40=list_new();
+  queue_t q40 = queue_new();
+  q40 = enqueue(q40, lexem_new("dir::set", " ", 2, 2));
+  q40 = enqueue(q40,lexem_new("blank", " ", 1, 0));
+  q40 = enqueue(q40,lexem_new("filename", " ", 1, 1));
+  q40 = enqueue(q40,lexem_new("blank", " ", 1, 1));
+  q40 = enqueue(q40,lexem_new("string", " ", 1, 1));
+  q40 = enqueue(q40,lexem_new("newline", " ", 1, 1));
+  lexems40 = queue_to_list(q40);
+  test_assert(parse_set_filename(&lexems40)==0,"le test pour parse_set_filename avec blanc passe");
+  list_delete(lexems40,lexem_delete);
+
+  list_t lexems41=list_new();
+  queue_t q41 = queue_new();
+  q41 = enqueue(q41, lexem_new("dir::set", " ", 2, 2));
+  q41 = enqueue(q41,lexem_new("filename", " ", 1, 1));
+  q41 = enqueue(q41,lexem_new("string", " ", 1, 1));
+  lexems41 = queue_to_list(q41);
+  test_assert(parse_set_filename(&lexems41)==0,"le test pour parse_set_filename sans blanc passe");
+  list_delete(lexems41,lexem_delete);
+
+  list_t lexems42=list_new();
+  queue_t q42 = queue_new();
+  q42 = enqueue(q42, lexem_new("dir::set", " ", 2, 2));
+  q42 = enqueue(q42,lexem_new("blank", " ", 1, 0));
+  q42 = enqueue(q42,lexem_new("string", " ", 1, 1));
+  q42 = enqueue(q42,lexem_new("newline", " ", 1, 1));
+  lexems42 = queue_to_list(q42);
+  test_assert(parse_set_filename(&lexems42)==-1,"le test pour parse_set_filename echoue");
+  list_delete(lexems42,lexem_delete);
+
 
 }
 
+// ⟨set-flags⟩ : := {‘dir::set’} {‘blank’} {‘flags’} {‘blank’} {‘integer::hex’} ⟨eol⟩
 void test_parse_set_flags(){
 
+  list_t lexems43=list_new();
+  queue_t q43 = queue_new();
+  q43 = enqueue(q43, lexem_new("dir::set", " ", 2, 2));
+  q43 = enqueue(q43,lexem_new("blank", " ", 1, 0));
+  q43 = enqueue(q43,lexem_new("flags", " ", 1, 1));
+  q43 = enqueue(q43,lexem_new("blank", " ", 1, 1));
+  q43 = enqueue(q43,lexem_new("integer::hex", " ", 1, 1));
+  q43 = enqueue(q43,lexem_new("newline", " ", 1, 1));
+  lexems43 = queue_to_list(q43);
+  test_assert(parse_set_flags(&lexems43)==0,"le test pour parse_set_flags avec blanc passe");
+  list_delete(lexems43,lexem_delete);
+
+  list_t lexems44=list_new();
+  queue_t q44 = queue_new();
+  q44 = enqueue(q44, lexem_new("dir::set", " ", 2, 2));
+  q44 = enqueue(q44,lexem_new("flags", " ", 1, 1));
+  q44 = enqueue(q44,lexem_new("integer::hex", " ", 1, 1));
+  lexems44 = queue_to_list(q44);
+  test_assert(parse_set_flags(&lexems44)==0,"le test pour parse_set_flags sans blanc passe");
+  list_delete(lexems44,lexem_delete);
+
+  list_t lexems45=list_new();
+  queue_t q45 = queue_new();
+  q45 = enqueue(q45, lexem_new("dir::set", " ", 2, 2));
+  q45 = enqueue(q45,lexem_new("blank", " ", 1, 0));
+  q45 = enqueue(q45,lexem_new("integer::hex", " ", 1, 1));
+  q45 = enqueue(q45,lexem_new("newline", " ", 1, 1));
+  lexems45 = queue_to_list(q45);
+  test_assert(parse_set_flags(&lexems45)==-1,"le test pour parse_set_flags echoue");
+  list_delete(lexems45,lexem_delete);
 }
 
 
 void test_parse_set_version_pyvm(){
+  
+  list_t lexems46=list_new();
+  queue_t q46 = queue_new();
+  q46 = enqueue(q46, lexem_new("dir::set", " ", 2, 2));
+  q46 = enqueue(q46,lexem_new("blank", " ", 1, 0));
+  q46 = enqueue(q46,lexem_new("version_pyvm", " ", 1, 1));
+  q46 = enqueue(q46,lexem_new("blank", " ", 1, 1));
+  q46 = enqueue(q46,lexem_new("integer::dec", " ", 1, 1));
+  q46 = enqueue(q46,lexem_new("newline", " ", 1, 1));
+  lexems46 = queue_to_list(q46);
+  test_assert(parse_set_version_pyvm(&lexems46)==0,"le test pour parse_set_version_pyvm avec blanc passe");
+  list_delete(lexems46,lexem_delete);
+
+  list_t lexems47=list_new();
+  queue_t q47 = queue_new();
+  q47 = enqueue(q47, lexem_new("dir::set", " ", 2, 2));
+  q47 = enqueue(q47,lexem_new("version_pyvm", " ", 1, 1));
+  q47 = enqueue(q47,lexem_new("integer::dec", " ", 1, 1));
+  lexems47 = queue_to_list(q47);
+  test_assert(parse_set_version_pyvm(&lexems47)==0,"le test pour parse_set_version_pyvm sans blanc passe");
+  list_delete(lexems47,lexem_delete);
+
+  list_t lexems48=list_new();
+  queue_t q48 = queue_new();
+  q48 = enqueue(q48, lexem_new("dir::set", " ", 2, 2));
+  q48 = enqueue(q48,lexem_new("blank", " ", 1, 0));
+  q48 = enqueue(q48,lexem_new("integer::dec", " ", 1, 1));
+  q48 = enqueue(q48,lexem_new("newline", " ", 1, 1));
+  lexems48 = queue_to_list(q48);
+  test_assert(parse_set_version_pyvm(&lexems48)==-1,"le test pour parse_set_version_pyvm echoue");
+  list_delete(lexems48,lexem_delete);
 
 }
 
+// ⟨set-directives⟩ : := ⟨set-version-pyvm⟩ ⟨set-flags⟩ ⟨set-filename⟩ ⟨set-name⟩ [⟨set-source-size⟩] ⟨set-stack-size⟩ ⟨set-arg-count⟩ [set-kwonly-arg-count] [set-posonly-arg-count]
 void test_parse_set_directives(){
 
+  // Including optionals
+  list_t lexems49=list_new();
+  queue_t q49 = queue_new();
+  q49 = enqueue(q49, lexem_new("dir::set", " ", 1, 0));
+  q49 = enqueue(q49,lexem_new("version_pyvm", " ", 2, 0));
+  q49 = enqueue(q49,lexem_new("integer::dec", " ", 3, 0));
+  q49 = enqueue(q49,lexem_new("newline", " ", 4, 0));
+
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 5,0));
+  q49 = enqueue(q49,lexem_new("flags", " ", 6, 0));
+  q49 = enqueue(q49,lexem_new("integer::hex", " ", 7, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 8, 1));
+
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 9, 2));
+  q49 = enqueue(q49,lexem_new("filename", " ", 10, 1));
+  q49 = enqueue(q49,lexem_new("string", " ", 11, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 12, 1));
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 13, 2));
+  q49 = enqueue(q49,lexem_new("name", " ", 14, 1));
+  q49 = enqueue(q49,lexem_new("string", " ", 15, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 16, 1));
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 17, 2));
+  q49 = enqueue(q49,lexem_new("source_size", " ", 18, 1));
+  q49 = enqueue(q49,lexem_new("integer::dec", " ", 19, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 20, 1));
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 21, 2));
+  q49 = enqueue(q49,lexem_new("stack_size", " ", 22, 1));
+  q49 = enqueue(q49,lexem_new("integer::dec", " ", 23, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 24, 1));
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 25, 2));
+  q49 = enqueue(q49,lexem_new("arg_count", " ", 26, 1));
+  q49 = enqueue(q49,lexem_new("integer::dec", " ", 27, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 28, 1));
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 29, 2));
+  q49 = enqueue(q49,lexem_new("kwonly_arg_count", " ", 30, 1));
+  q49 = enqueue(q49,lexem_new("integer::dec", " ", 31, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 32, 1));
+
+  q49 = enqueue(q49,lexem_new("dir::set", " ", 33, 2));
+  q49 = enqueue(q49,lexem_new("posonly_arg_count", " ", 34, 1));
+  q49 = enqueue(q49,lexem_new("integer::dec", " ", 35, 1));
+  q49 = enqueue(q49,lexem_new("newline", " ", 36, 1));
+
+  lexems49 = queue_to_list(q49);
+  test_assert(parse_set_directives(&lexems49)==0,"le test pour parse_set_directives avec tout les directives passe");
+  list_delete(lexems49,lexem_delete);
+
+  //Not including optinals
+  list_t lexems50=list_new();
+  queue_t q50 = queue_new();
+  q50 = enqueue(q50, lexem_new("dir::set", " ", 1, 0));
+  q50 = enqueue(q50,lexem_new("version_pyvm", " ", 2, 0));
+  q50 = enqueue(q50,lexem_new("integer::dec", " ", 3, 0));
+  q50 = enqueue(q50,lexem_new("newline", " ", 4, 0));
+
+  q50 = enqueue(q50,lexem_new("dir::set", " ", 5,0));
+  q50 = enqueue(q50,lexem_new("flags", " ", 6, 0));
+  q50 = enqueue(q50,lexem_new("integer::hex", " ", 7, 1));
+  q50 = enqueue(q50,lexem_new("newline", " ", 8, 1));
+
+  q50 = enqueue(q50,lexem_new("dir::set", " ", 9, 2));
+  q50 = enqueue(q50,lexem_new("filename", " ", 10, 1));
+  q50 = enqueue(q50,lexem_new("string", " ", 11, 1));
+  q50 = enqueue(q50,lexem_new("newline", " ", 12, 1));
+
+  q50 = enqueue(q50,lexem_new("dir::set", " ", 13, 2));
+  q50 = enqueue(q50,lexem_new("name", " ", 14, 1));
+  q50 = enqueue(q50,lexem_new("string", " ", 15, 1));
+  q50 = enqueue(q50,lexem_new("newline", " ", 16, 1));
+
+  q50 = enqueue(q50,lexem_new("dir::set", " ", 21, 2));
+  q50 = enqueue(q50,lexem_new("stack_size", " ", 22, 1));
+  q50 = enqueue(q50,lexem_new("integer::dec", " ", 23, 1));
+  q50 = enqueue(q50,lexem_new("newline", " ", 24, 1));
+
+  q50 = enqueue(q50,lexem_new("dir::set", " ", 25, 2));
+  q50 = enqueue(q50,lexem_new("arg_count", " ", 26, 1));
+  q50 = enqueue(q50,lexem_new("integer::dec", " ", 27, 1));
+  q50 = enqueue(q50,lexem_new("newline", " ", 28, 1));
+
+  lexems50 = queue_to_list(q50);
+  test_assert(parse_set_directives(&lexems50)==0,"le test pour parse_set_directives sans optionals passe");
+  list_delete(lexems50,lexem_delete);
+
 }
 
+// ⟨prologue⟩ : := ⟨set-directives⟩ ⟨interned-strings⟩ ⟨constants⟩ [⟨names⟩] [⟨varnames⟩] [⟨freevars⟩] [⟨cellvars⟩]
 void test_parse_prologue(){
 
+  //Including optionals
+  list_t lexems51=list_new();
+  queue_t q51 = queue_new();
+  // set-directives
+  q51 = enqueue(q51, lexem_new("dir::set", " ", 1, 0));
+  q51 = enqueue(q51,lexem_new("version_pyvm", " ", 2, 0));
+  q51 = enqueue(q51,lexem_new("integer::dec", " ", 3, 0));
+  q51 = enqueue(q51,lexem_new("newline", " ", 4, 0));
+
+  q51 = enqueue(q51,lexem_new("dir::set", " ", 5,0));
+  q51 = enqueue(q51,lexem_new("flags", " ", 6, 0));
+  q51 = enqueue(q51,lexem_new("integer::hex", " ", 7, 1));
+  q51 = enqueue(q51,lexem_new("newline", " ", 8, 1));
+
+  q51 = enqueue(q51,lexem_new("dir::set", " ", 9, 2));
+  q51 = enqueue(q51,lexem_new("filename", " ", 10, 1));
+  q51 = enqueue(q51,lexem_new("string", " ", 11, 1));
+  q51 = enqueue(q51,lexem_new("newline", " ", 12, 1));
+
+  q51 = enqueue(q51,lexem_new("dir::set", " ", 13, 2));
+  q51 = enqueue(q51,lexem_new("name", " ", 14, 1));
+  q51 = enqueue(q51,lexem_new("string", " ", 15, 1));
+  q51 = enqueue(q51,lexem_new("newline", " ", 16, 1));
+
+  q51 = enqueue(q51,lexem_new("dir::set", " ", 17, 2));
+  q51 = enqueue(q51,lexem_new("source_size", " ", 18, 1));
+  q51 = enqueue(q51,lexem_new("integer::dec", " ", 19, 1));
+  q51 = enqueue(q51,lexem_new("newline", " ", 20, 1));
+
+  q51 = enqueue(q51,lexem_new("dir::set", " ", 21, 2));
+  q51 = enqueue(q51,lexem_new("stack_size", " ", 22, 1));
+  q51 = enqueue(q51,lexem_new("integer::dec", " ", 23, 1));
+  q51 = enqueue(q51,lexem_new("newline", " ", 24, 1));
+
+  q51 = enqueue(q51,lexem_new("dir::set", " ", 25, 2));
+  q51 = enqueue(q51,lexem_new("arg_count", " ", 26, 1));
+  q51 = enqueue(q51,lexem_new("integer::dec", " ", 27, 1));
+  q51 = enqueue(q51,lexem_new("newline", " ", 28, 1));
+
+  //interned-strings
+  q51 = enqueue(q51, lexem_new("dir::interned", " ", 29, 2));
+  q51 = enqueue(q51,lexem_new("newline", " ", 30, 0));
+  q51 = enqueue(q51,lexem_new("string", " ", 31, 1));
+  q51 = enqueue(q51,lexem_new("newline", " ", 32, 1));
+
+  //constants
+  q51 = enqueue(q51, lexem_new("dir::consts", " ", 33, 2));
+  q51 = enqueue(q51,lexem_new("newline", " ", 34, 0));
+  q51 = enqueue(q51,lexem_new("string", " ", 35, 1));
+  q51 = enqueue(q51,lexem_new("newline"," ", 36, 1));
+
+  //names
+  q51 = enqueue(q51, lexem_new("dir::names", " ", 37, 2));
+  q51 = enqueue(q51,lexem_new("newline", " ", 38, 0));
+
+  //varnames
+  q51 = enqueue(q51, lexem_new("dir::varnames", " ", 39, 2));
+  q51 = enqueue(q51,lexem_new("newline", " ", 40, 0));
+
+  //freevars
+  q51 = enqueue(q51, lexem_new("dir::freevars", " ", 41, 2));
+  q51 = enqueue(q51,lexem_new("newline", " ", 42, 0));
+
+  //cellvars
+  q51 = enqueue(q51, lexem_new("dir::cellvars", " ", 43, 2));
+  q51 = enqueue(q51,lexem_new("newline", " ", 44, 0));
+
+
+  lexems51 = queue_to_list(q51);
+  test_assert(parse_prologue(&lexems51)==0,"le test pour parse_prologue avec tout les directives passe");
+  list_delete(lexems51,lexem_delete);
+
+
+  //Not including optionals
+  list_t lexems52=list_new();
+  queue_t q52 = queue_new();
+  // set-directives
+  q52 = enqueue(q52, lexem_new("dir::set", " ", 1, 0));
+  q52 = enqueue(q52,lexem_new("version_pyvm", " ", 2, 0));
+  q52 = enqueue(q52,lexem_new("integer::dec", " ", 3, 0));
+  q52 = enqueue(q52,lexem_new("newline", " ", 4, 0));
+
+  q52 = enqueue(q52,lexem_new("dir::set", " ", 5,0));
+  q52 = enqueue(q52,lexem_new("flags", " ", 6, 0));
+  q52 = enqueue(q52,lexem_new("integer::hex", " ", 7, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 8, 1));
+
+  q52 = enqueue(q52,lexem_new("dir::set", " ", 9, 2));
+  q52 = enqueue(q52,lexem_new("filename", " ", 10, 1));
+  q52 = enqueue(q52,lexem_new("string", " ", 11, 1)); 
+  q52 = enqueue(q52,lexem_new("newline", " ", 12, 1));
+
+  q52 = enqueue(q52,lexem_new("dir::set", " ", 13, 2));
+  q52 = enqueue(q52,lexem_new("name", " ", 14, 1));
+  q52 = enqueue(q52,lexem_new("string", " ", 15, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 16, 1));
+
+  q52 = enqueue(q52,lexem_new("dir::set", " ", 21, 2));
+  q52 = enqueue(q52,lexem_new("stack_size", " ", 22, 1));
+  q52 = enqueue(q52,lexem_new("integer::dec", " ", 23, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 24, 1));
+
+  q52 = enqueue(q52,lexem_new("dir::set", " ", 25, 2));
+  q52 = enqueue(q52,lexem_new("arg_count", " ", 26, 1));
+  q52 = enqueue(q52,lexem_new("integer::dec", " ", 27, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 28, 1));
+
+  q52 = enqueue(q52,lexem_new("dir::set", " ", 29, 2));
+  q52 = enqueue(q52,lexem_new("kwonly_arg_count", " ", 30, 1));
+  q52 = enqueue(q52,lexem_new("integer::dec", " ", 31, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 32, 1));
+
+  q52 = enqueue(q52,lexem_new("dir::set", " ", 33, 2));
+  q52 = enqueue(q52,lexem_new("posonly_arg_count", " ", 34, 1));
+  q52 = enqueue(q52,lexem_new("integer::dec", " ", 35, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 36, 1));
+
+  //interned-strings
+  q52 = enqueue(q52,lexem_new("dir::interned", " ", 29, 2));
+  q52 = enqueue(q52,lexem_new("newline", " ", 30, 0));
+  q52 = enqueue(q52,lexem_new("string", " ", 31, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 32, 1));
+
+  // constants
+  q52 = enqueue(q52,lexem_new("dir::consts", " ", 33, 2));
+  q52 = enqueue(q52,lexem_new("newline", " ", 34, 0));
+  q52 = enqueue(q52,lexem_new("string", " ", 35, 1));
+  q52 = enqueue(q52,lexem_new("newline", " ", 36, 1));
+
+  lexems52 = queue_to_list(q52);
+  test_assert(parse_prologue(&lexems52)==0,"le test pour parse_prologue sans optionals passe");
+  list_delete(lexems52,lexem_delete);
+  
 }
 
+// ⟨pys⟩ : := ⟨eol⟩* ⟨prologue⟩ ⟨code⟩
 void test_parse_pys(){
+  list_t lexems53=list_new();
+  queue_t q53 = queue_new();
+  //prologue
+  // set-directives
+  q53 = enqueue(q53, lexem_new("newline", " ", 1, 0));
+  q53 = enqueue(q53, lexem_new("newline", " ", 1, 0));
+  q53 = enqueue(q53, lexem_new("newline", " ", 1, 0));
+
+  q53 = enqueue(q53, lexem_new("dir::set", " ", 1, 0));
+  q53 = enqueue(q53,lexem_new("version_pyvm", " ", 2, 0));
+  q53 = enqueue(q53,lexem_new("integer::dec", " ", 3, 0));
+  q53 = enqueue(q53,lexem_new("newline", " ", 4, 0));
+
+  q53 = enqueue(q53,lexem_new("dir::set", " ", 5,0));
+  q53 = enqueue(q53,lexem_new("flags", " ", 6, 0));
+  q53 = enqueue(q53,lexem_new("integer::hex", " ", 7, 1));
+  q53 = enqueue(q53,lexem_new("newline", " ", 8, 1));
+
+  q53 = enqueue(q53,lexem_new("dir::set", " ", 9, 2));
+  q53 = enqueue(q53,lexem_new("filename", " ", 10, 1));
+  q53 = enqueue(q53,lexem_new("string", " ", 11, 1));
+  q53 = enqueue(q53,lexem_new("newline", " ", 12, 1));
+
+  q53 = enqueue(q53,lexem_new("dir::set", " ", 13, 2));
+  q53 = enqueue(q53,lexem_new("name", " ", 14, 1));
+  q53 = enqueue(q53,lexem_new("string", " ", 15, 1));
+  q53 = enqueue(q53,lexem_new("newline", " ", 16, 1));
+
+  q53 = enqueue(q53, lexem_new("dir::set", " ", 17, 2));
+  q53 = enqueue(q53,lexem_new("source_size", " ", 18, 1));
+  q53 = enqueue(q53,lexem_new("integer::dec", " ", 19, 1));
+  q53 = enqueue(q53,lexem_new("newline", " ", 20, 1));
+
+  q53 = enqueue(q53,lexem_new("dir::set", " ", 21, 2));
+  q53 = enqueue(q53,lexem_new("stack_size", " ", 22, 1));
+  q53 = enqueue(q53,lexem_new("integer::dec", " ", 23, 1));
+  q53 = enqueue(q53,lexem_new("newline", " ", 24, 1));
+
+  q53 = enqueue(q53,lexem_new("dir::set", " ", 25, 2));
+  q53 = enqueue(q53,lexem_new("arg_count", " ", 26, 1));
+  q53 = enqueue(q53,lexem_new("integer::dec", " ", 27, 1));
+  q53 = enqueue(q53,lexem_new("newline", " ", 28, 1));
+
+  //interned-strings
+  q53 = enqueue(q53,lexem_new("dir::interned", " ", 29, 2));
+  q53 = enqueue(q53,lexem_new("newline", " ", 30, 0));
+  q53 = enqueue(q53,lexem_new("string", " ", 31, 1));
+  q53 = enqueue(q53,lexem_new("newline", " ", 32, 1));
+
+  //constants
+  q53 = enqueue(q53, lexem_new("dir::consts", " ", 33, 2));
+  q53 = enqueue(q53,lexem_new("newline", " ", 34, 0));
+  q53 = enqueue(q53,lexem_new("string", " ", 35, 1));
+  q53 = enqueue(q53,lexem_new("newline"," ", 36, 1));
+
+  //code 
+  q53 = enqueue(q53, lexem_new("dir::text", " ", 37, 2));
+  q53 = enqueue(q53,lexem_new("newline", " ", 38, 0));
+
+  lexems53 = queue_to_list(q53);
+  test_assert(parse_pys(&lexems53)==0,"le test pour parse_pys avec tout les directives passe");
+  list_delete(lexems53,lexem_delete);
 
 }
-
-
 
 
 
@@ -423,33 +1002,33 @@ void test_parse_pys(){
 int main(int argc, char *argv[]) {
 
     unit_test(argc, argv);
-    // test_parse_eol();
-    // test_parse_insn();
-    // test_parse_source_lineno();
-    // test_parse_label();
-    // test_parse_assembly_line();
-    // test_parse_code();
-    // test_parse_cellvars();
-    // test_parse_freevars();
-    // test_parse_varnames();
-    // test_parse_names();
-    // test_parse_tuple();
-    // test_parse_list();
-    // test_parse_constant();
+    test_parse_eol();
+    test_parse_insn();
+    test_parse_source_lineno();
+    test_parse_label();
+    test_parse_assembly_line();
+    test_parse_code();
+    test_parse_cellvars();
+    test_parse_freevars();
+    test_parse_varnames();
+    test_parse_names();
+    test_parse_tuple();
+    test_parse_list();
+    test_parse_constant();
     test_parse_constants();
-    // test_internded_strings();
-    // test_parse_set_posonly_arg_count();
-    // test_parse_set_kwonly_arg_count();
-    // test_parse_set_arg_count();
-    // test_parse_set_stack_size();
-    // test_parse_set_source_size();
-    // test_parse_set_name();
-    // test_parse_set_filename();
-    // test_parse_set_flags();
-    // test_parse_set_version_pyvm();
-    // test_parse_set_directives();
-    // test_parse_prologue();
-    // test_parse_pys();
+    test_interned_strings();
+    test_parse_set_posonly_arg_count();
+    test_parse_set_kwonly_arg_count();
+    test_parse_set_arg_count();
+    test_parse_set_stack_size();
+    test_parse_set_source_size();
+    test_parse_set_name();
+    test_parse_set_filename();
+    test_parse_set_flags();
+    test_parse_set_version_pyvm();
+    test_parse_set_directives();
+    test_parse_prologue();
+    test_parse_pys();
     exit(EXIT_SUCCESS);
 }
 

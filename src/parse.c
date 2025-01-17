@@ -13,14 +13,16 @@
 int parse_pys(list_t *lexems){
     printf("Parsing pys :\n");
 
-    if(parse_eol(lexems) == 0){
-        if(parse_prologue(lexems) == 0){
-            if(parse_code(lexems) == 0){
-                return 0;
-            }
-        }
-    }
-    return -1;
+    // Skip any initial end of lines
+    while (parse_eol(lexems) == 0);
+
+    // Parse the prologue
+    if (parse_prologue(lexems) != 0) return -1;
+
+    // Parse the code
+    if (parse_code(lexems) != 0) return -1;
+
+    return 0;
 }
 
 // ⟨prologue⟩ : := ⟨set-directives⟩ ⟨interned-strings⟩ ⟨constants⟩ [⟨names⟩] [⟨varnames⟩] [⟨freevars⟩] [⟨cellvars⟩]
@@ -31,32 +33,25 @@ int parse_prologue(list_t *lexems){
     if(parse_interned_strings(lexems) != 0) return -1;
     if(parse_constants(lexems) != 0) return -1;
 
-    list_t lexems_copie_names = list_new();
-    lexems_copie_names = *lexems;
-    if(parse_names(&lexems_copie_names) == 0){
-        parse_names(lexems);
+    
+    if(next_lexem_is(lexems, "dir::names") == 1){
+        if(parse_names(lexems) != 0) return -1;
     }
-
-    list_t lexems_copie_varnames = list_new();
-    lexems_copie_varnames = *lexems;
-    if(parse_names(&lexems_copie_varnames) == 0){
-        parse_varnames(lexems);
+    if(next_lexem_is(lexems, "dir::varnames") == 1){
+        if(parse_varnames(lexems) != 0) return -1;
     }
-
-    list_t lexems_copie_freevars = list_new();
-    lexems_copie_freevars = *lexems;
-    if(parse_names(&lexems_copie_freevars) == 0){
-        parse_freevars(lexems);
+    if(next_lexem_is(lexems, "dir::freevars") == 1){
+        if(parse_freevars(lexems) != 0) return -1;
     }
-
-    list_t lexems_copie_cellvars = list_new();
-    lexems_copie_cellvars = *lexems;
-    if(parse_names(&lexems_copie_cellvars) == 0){
-        parse_cellvars(lexems);
+    if(next_lexem_is(lexems, "dir::cellvars") == 1){
+        if(parse_cellvars(lexems) != 0) return -1;
     }
-
+    
     return 0;
 }
+
+
+
 
 // ⟨set-directives⟩ : := ⟨set-version-pyvm⟩ ⟨set-flags⟩ ⟨set-filename⟩ ⟨set-name⟩ [⟨set-source-size⟩] ⟨set-stack-size⟩ ⟨set-arg-count⟩ [set-kwonly-arg-count] [set-posonly-arg-count]
 int parse_set_directives(list_t *lexems){
@@ -67,30 +62,39 @@ int parse_set_directives(list_t *lexems){
     if(parse_set_filename(lexems) != 0) return -1;
     if(parse_set_name(lexems) != 0) return -1;
 
-    list_t lexems_copie_set_source_size = list_new();
-    lexems_copie_set_source_size = *lexems;
-    if(parse_set_source_size(&lexems_copie_set_source_size) == 0){
-        parse_set_source_size(lexems);
+   
+    // optional, if not present, skip to the next directive
+    // {‘dir::set’} {‘blank’} {‘source_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+    if (next_lexem_is(lexems, "dir::set") == 1) {
+        if(next_lexem_is(&((*lexems)->next), "source_size") == 1){
+            if (parse_set_source_size(lexems) != 0) return -1;
+        }
     }
 
-    if(parse_set_stack_size(lexems) != 0) return -1;
-    if(parse_set_arg_count(lexems) != 0) return -1;
+    if (parse_set_stack_size(lexems) != 0) return -1;
+    if (parse_set_arg_count(lexems) != 0) return -1;
 
-    list_t lexems_copie_set_kwonly_arg_count = list_new();
-    lexems_copie_set_kwonly_arg_count = *lexems;
-    if(parse_set_kwonly_arg_count(&lexems_copie_set_kwonly_arg_count) == 0){
-        parse_set_kwonly_arg_count(lexems);
+    // optional
+    // ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+    if (next_lexem_is(lexems, "dir::set") == 1)  {
+        if(next_lexem_is(&((*lexems)->next), "kwonly_arg_count") == 1){
+            if (parse_set_kwonly_arg_count(lexems) != 0) return -1;
+        }
     }
 
-    list_t lexems_set_posonly_arg_count = list_new();
-    lexems_set_posonly_arg_count = *lexems;
-    if(parse_set_posonly_arg_count(&lexems_set_posonly_arg_count) == 0){
-        parse_set_posonly_arg_count(lexems);
+    // optional, if not present
+    // ⟨set-posonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘posonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
+    if (next_lexem_is(lexems, "dir::set") == 1)  {
+        if(next_lexem_is(&((*lexems)->next), "posonly_arg_count") == 1){
+            if (parse_set_posonly_arg_count(lexems) != 0) return -1;
+        }
     }
 
     return 0;
 }
 
+
+// ⟨set-version-pyvm⟩ : := {‘dir::set’} {‘blank’} {‘version_pyvm’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 int parse_set_version_pyvm(list_t *lexems) {
     printf("Parsing set-version-pyvm :\n");
 
@@ -98,31 +102,23 @@ int parse_set_version_pyvm(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
-
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "version_pyvm") != 1) {
         print_parse_error("Expected 'version_pyvm'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'version_pyvm'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "integer::dec") != 1) {
         print_parse_error("Expected 'integer::dec' for version", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'integer::dec'", lexems);
@@ -140,31 +136,23 @@ int parse_set_flags(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "flags") != 1) {
         print_parse_error("Expected 'flags'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
-
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'flags'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "integer::hex") != 1) {
         print_parse_error("Expected 'integer::hex' for flags", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'integer::hex'", lexems);
@@ -182,31 +170,24 @@ int parse_set_filename(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "filename") != 1) {
         print_parse_error("Expected 'filename'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'filename'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "string") != 1) {
         print_parse_error("Expected 'string' for 'filename'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'string'", lexems);
@@ -224,31 +205,23 @@ int parse_set_name(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "name") != 1) {
         print_parse_error("Expected 'name'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
-
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'name'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "string") != 1) {
         print_parse_error("Expected 'string' for the 'name' value", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'string'", lexems);
@@ -266,31 +239,23 @@ int parse_set_source_size(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
-
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "source_size") != 1) {
         print_parse_error("Expected 'source_size'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'source_size'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "integer::dec") != 1) {
         print_parse_error("Expected 'integer::dec' for the value of 'source_size'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'source_size' definition", lexems);
@@ -308,31 +273,24 @@ int parse_set_stack_size(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "stack_size") != 1) {
         print_parse_error("Expected 'stack_size'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'stack_size'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "integer::dec") != 1) {
         print_parse_error("Expected 'integer::dec' for the value of 'stack_size'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'stack_size' definition", lexems);
@@ -350,31 +308,22 @@ int parse_set_arg_count(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
-
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "arg_count") != 1) {
         print_parse_error("Expected 'arg_count'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
-
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'arg_count'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "integer::dec") != 1) {
         print_parse_error("Expected 'integer::dec' for the value of 'arg_count'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'arg_count' definition", lexems);
@@ -393,32 +342,25 @@ int parse_set_kwonly_arg_count(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
-
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "kwonly_arg_count") != 1) {
         print_parse_error("Expected 'kwonly_arg_count'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'kwonly_arg_count'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
 
     if (next_lexem_is(lexems, "integer::dec") != 1) {
         print_parse_error("Expected 'integer::dec' for the value of 'kwonly_arg_count'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
 
+    le = lexem_advance(lexems);
+    lexem_delete(le);
+    
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'kwonly_arg_count' definition", lexems);
         return -1;
@@ -436,31 +378,26 @@ int parse_set_posonly_arg_count(list_t *lexems) {
         print_parse_error("Expected 'dir::set'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'dir::set'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    lexem_t le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (next_lexem_is(lexems, "posonly_arg_count") != 1) {
         print_parse_error("Expected 'posonly_arg_count'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
 
-    if (next_lexem_is(lexems, "blank") != 1) {
-        print_parse_error("Expected 'blank' after 'posonly_arg_count'", lexems);
-        return -1;
-    }
-    lexem_advance(lexems);
+    le = lexem_advance(lexems);
+    lexem_delete(le);
+
 
     if (next_lexem_is(lexems, "integer::dec") != 1) {
         print_parse_error("Expected 'integer::dec' for the value of 'posonly_arg_count'", lexems);
         return -1;
     }
-    lexem_advance(lexems);
+
+    le = lexem_advance(lexems);
+    lexem_delete(le);
 
     if (parse_eol(lexems) != 0) {
         print_parse_error("Expected end of line after 'posonly_arg_count' definition", lexems);
@@ -475,28 +412,26 @@ int parse_set_posonly_arg_count(list_t *lexems) {
 int parse_interned_strings(list_t *lexems) {
     printf("Parsing interned-strings\n");
 
-    if (!next_lexem_is(lexems, "dir::interned")) {
-        print_parse_error("Expected 'dir::interned'", lexems);
-        return -1;
-    }
-
-    lexem_advance(lexems); // Consume 'dir::interned'
-
-    if (!parse_eol(lexems)) {
-        print_parse_error("Expected end of line after 'dir::interned'", lexems);
-        return -1;
-    }
-
-    while (next_lexem_is(lexems, "string")) {
-        lexem_advance(lexems); // Consume 'string'
-
-        if (!parse_eol(lexems)) {
-            print_parse_error("Expected end of line after 'string'", lexems);
-            return -1;
+    if(next_lexem_is(lexems, "dir::interned") == 1) {
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(parse_eol(lexems) == 0) {
+            if(*lexems == NULL) {
+                return 0;
+            }
+            else{
+                while(next_lexem_is(lexems, "string") == 1) {
+                    lexem_t le = lexem_advance(lexems);
+                    lexem_delete(le);
+                    if(parse_eol(lexems) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
         }
     }
-
-    return 0;
+    return -1;
 }
 
 // {‘dir::consts’} ⟨eol⟩ ( ⟨constant⟩ ⟨eol⟩ )*
@@ -512,8 +447,6 @@ int parse_constants(list_t *lexems) {
             }
             else{
                 while(parse_constant(lexems) == 0) {
-                    lexem_t le = lexem_advance(lexems);
-                    lexem_delete(le);
                     if(parse_eol(lexems) != 0) {
                         return -1;
                     }
