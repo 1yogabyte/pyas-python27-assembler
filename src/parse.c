@@ -503,26 +503,26 @@ int parse_interned_strings(list_t *lexems) {
 int parse_constants(list_t *lexems) {
     printf("Parsing constants :\n");
 
-    if (!next_lexem_is(lexems, "dir::consts")) {
-        print_parse_error("Expected 'dir::consts'", lexems);
-        return -1;
-    }
-
-    lexem_advance(lexems); // Consume 'dir::consts'
-
-    if (!parse_eol(lexems)) {
-        print_parse_error("Expected end of line after 'dir::consts'", lexems);
-        return -1;
-    }
-
-    while (parse_constant(lexems) == 0) {
-        if (!parse_eol(lexems)) {
-            print_parse_error("Expected end of line after constant", lexems);
-            return -1;
+    if(next_lexem_is(lexems, "dir::consts") == 1) {
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(parse_eol(lexems) == 0) {
+            if(*lexems == NULL) {
+                return 0;
+            }
+            else{
+                while(parse_constant(lexems) == 0) {
+                    lexem_t le = lexem_advance(lexems);
+                    lexem_delete(le);
+                    if(parse_eol(lexems) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
         }
     }
-
-    return 0;
+    return -1;
 }
 
 // {‘integer’} | {‘float’} | {‘string’} | {‘pycst’} | ⟨tuple⟩
@@ -531,19 +531,23 @@ int parse_constant(list_t *lexems) {
     printf("Parsing constant :\n");
 
     if (next_lexem_is(lexems, "integer") == 1) {
-        lexem_advance(lexems);
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
         return 0;
     }
     if (next_lexem_is(lexems, "float") == 1) {
-        lexem_advance(lexems);
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
         return 0;
     }
     if (next_lexem_is(lexems, "string") == 1) {
-        lexem_advance(lexems);
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
         return 0;
     }
     if (next_lexem_is(lexems, "pycst") == 1) {
-        lexem_advance(lexems);
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
         return 0;
     }
     if (parse_tuple(lexems) == 0) {
@@ -558,15 +562,15 @@ int parse_list(list_t *lexems) {
     printf("Parsing list :\n");
 
     if (next_lexem_is(lexems, "brack::left") == 1) {
-        lexem_advance(lexems);
-        while (next_lexem_is(lexems, "blank") == 1) {
-            lexem_advance(lexems);
-            if (parse_constant(lexems) != 0) {
-                return -1;
-            }
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        while (next_lexem_is(lexems, "string") == 1 || next_lexem_is(lexems, "integer") == 1 || next_lexem_is(lexems, "float") == 1 || next_lexem_is(lexems, "pycst") == 1 || next_lexem_is(lexems, "paren::left") == 1) {
+            lexem_t le = lexem_advance(lexems);
+            lexem_delete(le);
         }
         if (next_lexem_is(lexems, "brack::right") == 1) {
-            lexem_advance(lexems);
+            lexem_t le = lexem_advance(lexems);
+            lexem_delete(le);
             return 0;
         }
     }
@@ -578,15 +582,15 @@ int parse_tuple(list_t *lexems) {
     printf("Parsing tuple :\n");
 
     if (next_lexem_is(lexems, "paren::left") == 1) {
-        lexem_advance(lexems);
-        while (next_lexem_is(lexems, "blank") == 1) {
-            lexem_advance(lexems);
-            if (parse_constant(lexems) != 0) {
-                return -1;
-            }
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        while (next_lexem_is(lexems, "string") == 1 || next_lexem_is(lexems, "integer") == 1 || next_lexem_is(lexems, "float") == 1 || next_lexem_is(lexems, "pycst") == 1 || next_lexem_is(lexems, "paren::left") == 1) {
+            lexem_t le = lexem_advance(lexems);
+            lexem_delete(le);
         }
         if (next_lexem_is(lexems, "paren::right") == 1) {
-            lexem_advance(lexems);
+            lexem_t le = lexem_advance(lexems);
+            lexem_delete(le);
             return 0;
         }
     }
@@ -597,84 +601,80 @@ int parse_tuple(list_t *lexems) {
 int parse_names(list_t *lexems) {
     printf("Parsing names :\n");
 
-    if (!next_lexem_is(lexems, "dir::names")) {
-        print_parse_error("Expected 'dir::names'", lexems);
-        return -1;
-    }
-
-    lexem_advance(lexems); // Consume 'dir::names'
-
-    if (!parse_eol(lexems)) {
-        print_parse_error("Expected end of line after 'dir::names'", lexems);
-        return -1;
-    }
-
-    while (next_lexem_is(lexems, "string")) {
-        lexem_advance(lexems); // Consume 'string'
-
-        if (!parse_eol(lexems)) {
-            print_parse_error("Expected end of line after 'string'", lexems);
-            return -1;
+    if(next_lexem_is(lexems, "dir::names") == 1) {
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(parse_eol(lexems) == 0) {
+            if(*lexems == NULL) {
+                return 0;
+            }
+            else{
+                while(next_lexem_is(lexems, "string") == 1) {
+                    lexem_t le = lexem_advance(lexems);
+                    lexem_delete(le);
+                    if(parse_eol(lexems) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
         }
     }
-
-    return 0;
+    return -1;
 }
 
 // {‘dir::varnames’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
 int parse_varnames(list_t *lexems) {
     printf("Parsing varnames :\n");
 
-    if (!next_lexem_is(lexems, "dir::varnames")) {
-        print_parse_error("Expected 'dir::varnames'", lexems);
-        return -1;
-    }
-
-    lexem_advance(lexems); // Consume 'dir::varnames'
-
-    if (!parse_eol(lexems)) {
-        print_parse_error("Expected end of line after 'dir::varnames'", lexems);
-        return -1;
-    }
-
-    while (next_lexem_is(lexems, "string")) {
-        lexem_advance(lexems); // Consume 'string'
-
-        if (!parse_eol(lexems)) {
-            print_parse_error("Expected end of line after 'string'", lexems);
-            return -1;
+    if(next_lexem_is(lexems, "dir::varnames") == 1) {
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(parse_eol(lexems) == 0) {
+            if(*lexems == NULL) {
+                return 0;
+            }
+            else{
+                while(next_lexem_is(lexems, "string") == 1) {
+                    lexem_t le = lexem_advance(lexems);
+                    lexem_delete(le);
+                    if(parse_eol(lexems) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
         }
     }
+    return -1;
 
-    return 0;
 }
 
 // {‘dir::freevars’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
 int parse_freevars(list_t *lexems) {
+
     printf("Parsing freevars :\n");
 
-    if (!next_lexem_is(lexems, "dir::freevars")) {
-        print_parse_error("Expected 'dir::freevars'", lexems);
-        return -1;
-    }
-
-    lexem_advance(lexems); // Consume 'dir::freevars'
-
-    if (!parse_eol(lexems)) {
-        print_parse_error("Expected end of line after 'dir::freevars'", lexems);
-        return -1;
-    }
-
-    while (next_lexem_is(lexems, "string")) {
-        lexem_advance(lexems); // Consume 'string'
-
-        if (!parse_eol(lexems)) {
-            print_parse_error("Expected end of line after 'string'", lexems);
-            return -1;
+    if(next_lexem_is(lexems, "dir::freevars") == 1) {
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(parse_eol(lexems) == 0) {
+            if(*lexems == NULL) {
+                return 0;
+            }
+            else{
+                while(next_lexem_is(lexems, "string") == 1) {
+                    lexem_t le = lexem_advance(lexems);
+                    lexem_delete(le);
+                    if(parse_eol(lexems) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
         }
     }
-
-    return 0;
+    return -1;
 }
 
 // {‘dir::cellvars’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*

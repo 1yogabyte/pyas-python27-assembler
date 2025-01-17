@@ -176,16 +176,114 @@ void test_parse_cellvars() {
 
 }
 
+// {‘dir::freevars’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
+void test_parse_freevars(){
+  list_t lexems8=list_new();
+  queue_t q8 = queue_new();
+  q8 = enqueue(q8, lexem_new("dir::freevars", " ", 2, 2));
+  q8 = enqueue(q8,lexem_new("newline", " ", 1, 0));
+  lexems8 = queue_to_list(q8);
+  test_assert(parse_freevars(&lexems8)==0,"le test pour parse_freevars sans string et eol passe");
+  list_delete(lexems8,lexem_delete);
 
+  list_t lexems9=list_new();
+  queue_t q9 = queue_new();
+  q9 = enqueue(q9, lexem_new("dir::freevars", " ", 2, 2));
+  q9 = enqueue(q9,lexem_new("newline", " ", 1, 0));
+  q9 = enqueue(q9,lexem_new("string", " ", 1, 1));
+  q9 = enqueue(q9,lexem_new("newline", " ", 1, 1));
+  lexems9 = queue_to_list(q9);
+  test_assert(parse_freevars(&lexems9)==0,"le test pour parse_freevars avec string et eol passe");
+  list_delete(lexems9,lexem_delete);
+
+}
+
+// {‘dir::varnames’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
+void test_parse_varnames(){
+
+  list_t lexems10=list_new();
+  queue_t q10 = queue_new();
+  q10 = enqueue(q10, lexem_new("dir::varnames", " ", 2, 2));
+  q10 = enqueue(q10,lexem_new("newline", " ", 1, 0));
+  lexems10 = queue_to_list(q10);
+  test_assert(parse_varnames(&lexems10)==0,"le test pour parse_varnames sans string et eol passe");
+  list_delete(lexems10,lexem_delete);
+
+  list_t lexems11=list_new();
+  queue_t q11 = queue_new();
+  q11 = enqueue(q11, lexem_new("dir::varnames", " ", 2, 2));
+  q11 = enqueue(q11,lexem_new("newline", " ", 1, 0));
+  q11 = enqueue(q11,lexem_new("string", " ", 1, 1));
+  q11 = enqueue(q11,lexem_new("newline", " ", 1, 1));
+  lexems11 = queue_to_list(q11);
+  test_assert(parse_varnames(&lexems11)==0,"le test pour parse_varnames avec string et eol passe");
+  list_delete(lexems11,lexem_delete);
+
+}
+
+// {‘dir::names’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
 void test_parse_names(){
 
+  list_t lexems12=list_new();
+  queue_t q12 = queue_new();
+  q12 = enqueue(q12, lexem_new("dir::names", " ", 2, 2));
+  q12 = enqueue(q12,lexem_new("newline", " ", 1, 0));
+  lexems12 = queue_to_list(q12);
+  test_assert(parse_names(&lexems12)==0,"le test pour parse_names sans string et eol passe");
+  list_delete(lexems12,lexem_delete);
+
+  list_t lexems13=list_new();
+  queue_t q13 = queue_new();
+  q13 = enqueue(q13, lexem_new("dir::names", " ", 2, 2));
+  q13 = enqueue(q13,lexem_new("newline", " ", 1, 0));
+  q13 = enqueue(q13,lexem_new("string", " ", 1, 1));
+  q13 = enqueue(q13,lexem_new("newline", " ", 1, 1));
+  lexems13 = queue_to_list(q13);
+  test_assert(parse_names(&lexems13)==0,"le test pour parse_names avec string et eol passe");
+  list_delete(lexems13,lexem_delete);
 }
 
+// {‘paren::left’} ({’blank’} ⟨constant⟩)* [{’blank’}] {‘paren::right’}
 void test_parse_tuple(){
+  list_t lexems14=list_new();
+  queue_t q14 = queue_new();
+  q14 = enqueue(q14, lexem_new("paren::left", " ", 2, 2));
+  q14 = enqueue(q14,lexem_new("blank", " ", 1, 0));
+  q14 = enqueue(q14,lexem_new("integer", " ", 1, 1));
+  q14 = enqueue(q14,lexem_new("paren::right", " ", 1, 1));
+  lexems14 = queue_to_list(q14);
+  test_assert(parse_tuple(&lexems14)==0,"le test pour parse_tuple avec constant passe");
+  list_delete(lexems14,lexem_delete);
+
+  list_t lexems15=list_new();
+  queue_t q15 = queue_new();
+  q15 = enqueue(q15, lexem_new("paren::left", " ", 2, 2));
+  q15 = enqueue(q15,lexem_new("paren::right", " ", 1, 0));
+  lexems15 = queue_to_list(q15);
+  test_assert(parse_tuple(&lexems15)==0,"le test pour parse_tuple evec seulement parenthese passe");
+  list_delete(lexems15,lexem_delete);
 
 }
-
+// {‘brack::left’} ({’blank’} ⟨constant⟩)* [{’blank’}] {‘brack::right’}
 void test_parse_list(){
+
+  list_t lexems16=list_new();
+  queue_t q16 = queue_new();
+  q16 = enqueue(q16, lexem_new("brack::left", " ", 2, 2));
+  q16 = enqueue(q16,lexem_new("blank", " ", 1, 0));
+  q16 = enqueue(q16,lexem_new("integer", " ", 1, 1));
+  q16 = enqueue(q16,lexem_new("brack::right", " ", 1, 1));
+  lexems16 = queue_to_list(q16);
+  test_assert(parse_list(&lexems16)==0,"le test pour parse_list avec constant passe");
+  list_delete(lexems16,lexem_delete);
+
+  list_t lexems17=list_new();
+  queue_t q17 = queue_new();
+  q17 = enqueue(q17, lexem_new("brack::left", " ", 2, 2));
+  q17 = enqueue(q17,lexem_new("brack::right", " ", 1, 0));
+  lexems17 = queue_to_list(q17);
+  test_assert(parse_list(&lexems17)==0,"le test pour parse_list evec seulement parenthese passe");
+  list_delete(lexems17,lexem_delete);
 
 }
 
@@ -232,6 +330,28 @@ void test_parse_constant(){
     list_delete(l6,lexem_delete);
 }
 
+// {‘dir::consts’} ⟨eol⟩ ( ⟨constant⟩ ⟨eol⟩ )*
+void test_parse_constants(){
+
+  list_t lexems18=list_new();
+  queue_t q18 = queue_new();
+  q18 = enqueue(q18, lexem_new("dir::consts", " ", 2, 2));
+  q18 = enqueue(q18,lexem_new("newline", " ", 1, 0));
+  lexems18 = queue_to_list(q18);
+  test_assert(parse_constants(&lexems18)==0,"le test pour parse_constants sans constant et eol passe");
+  list_delete(lexems18,lexem_delete);
+
+  list_t lexems19=list_new();
+  queue_t q19 = queue_new();
+  q19 = enqueue(q19, lexem_new("dir::consts", " ", 2, 2));
+  q19 = enqueue(q19,lexem_new("newline", " ", 1, 0));
+  q19 = enqueue(q19,lexem_new("integer", " ", 1, 1));
+  q19 = enqueue(q19,lexem_new("newline", " ", 1, 1));
+  lexems19 = queue_to_list(q19);
+  test_assert(parse_constants(&lexems19)==0,"le test pour parse_constants avec constant et eol passe");
+  list_delete(lexems19,lexem_delete);
+
+}
 
 void test_internded_strings(){
 
@@ -309,11 +429,14 @@ int main(int argc, char *argv[]) {
     // test_parse_label();
     // test_parse_assembly_line();
     // test_parse_code();
-    test_parse_cellvars();
+    // test_parse_cellvars();
+    // test_parse_freevars();
+    // test_parse_varnames();
     // test_parse_names();
     // test_parse_tuple();
     // test_parse_list();
     // test_parse_constant();
+    test_parse_constants();
     // test_internded_strings();
     // test_parse_set_posonly_arg_count();
     // test_parse_set_kwonly_arg_count();
