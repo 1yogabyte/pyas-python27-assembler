@@ -201,13 +201,3 @@ insn::1         CALL_METHOD
 insn::1         CALL_FINALLY
 insn::1         POP_FINALLY
 
-rule ::=
-alternative |
-alternative -
-following ..
-repetition *
-strict_repetion +
-optional [^[[]\n]+]
-group (^[()\n]+)
-terminal '^['\n]+'
-non-terminal <^[<>\n]+>
