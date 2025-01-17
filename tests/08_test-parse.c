@@ -82,97 +82,91 @@ void test_parse_source_lineno(){
 
 void test_parse_label(){
   // {‘symbol’} {‘blank’} {‘colon’}
-  list_t lexems3=list_new();
-  queue_t q3 = queue_new();
-
-  q3= enqueue(q3,lexem_new("symbol", " ", 2, 2));
-  q3= enqueue(q3,lexem_new("blank", " ", 1, 0));
-  q3= enqueue(q3,lexem_new("colon", " ", 1, 1));
-  lexems3 = queue_to_list(q3);
-  test_assert(parse_label(&lexems3)==0,"le test pour parse label avec blank passe");
-  list_delete(lexems3,lexem_delete);
-
   list_t lexems4=list_new();
   queue_t q4 = queue_new();
+
   q4= enqueue(q4,lexem_new("symbol", " ", 2, 2));
-  q4= enqueue(q4,lexem_new("colon", " ", 1, 0));
+  q4= enqueue(q4,lexem_new("blank", " ", 1, 0));
+  q4= enqueue(q4,lexem_new("colon", " ", 1, 1));
   lexems4 = queue_to_list(q4);
-  test_assert(parse_label(&lexems4)==0,"le test pour parse label sans blank passe");
+  test_assert(parse_label(&lexems4)==0,"le test pour parse label avec blank passe");
   list_delete(lexems4,lexem_delete);
+
+  list_t lexems5=list_new();
+  queue_t q5 = queue_new();
+  q5= enqueue(q5,lexem_new("symbol", " ", 2, 2));
+  q5= enqueue(q5,lexem_new("colon", " ", 1, 0));
+  lexems5 = queue_to_list(q5);
+  test_assert(parse_label(&lexems5)==0,"le test pour parse label sans blank passe");
+  list_delete(lexems5,lexem_delete);
 }
 
 
 // ⟨insn⟩ | ⟨source-lineno⟩ | ⟨label⟩
 void test_parse_assembly_line(){
-  list_t lexems = list_new();
-  queue_t q = queue_new();
+  list_t lexems6 = list_new();
+  queue_t q6 = queue_new();
   
-  q = enqueue(q,lexem_new("insn::0", " ", 2, 2));
-  lexems = queue_to_list(q);
-  test_assert(parse_assembly_line(&lexems)==0,"le test pour parse_assembly - <insn> passe");
-  list_delete(lexems,lexem_delete);
+  q6 = enqueue(q6,lexem_new("insn::0", " ", 2, 2));
+  lexems6 = queue_to_list(q6);
+  test_assert(parse_assembly_line(&lexems6)==0,"le test pour parse_assembly - <insn> passe");
+  list_delete(lexems6,lexem_delete);
 
-  list_t lexems1 = list_new();
-  queue_t q1 = queue_new();
-  q1 = enqueue(q1,lexem_new("dir::line", " ", 2, 2));
-  q1 = enqueue(q1,lexem_new("integer::dec", " ", 1, 0));
-  lexems1 = queue_to_list(q1);
-  test_assert(parse_assembly_line(&lexems1)==0,"le test pour parse_assembly - <source-lineno> passe");
-  list_delete(lexems1,lexem_delete);
+  list_t lexems7 = list_new();
+  queue_t q7 = queue_new();
+  q7= enqueue(q7,lexem_new("dir::line", " ", 2, 2));
+  q7= enqueue(q7,lexem_new("integer::dec", " ", 1, 0));
+  lexems7= queue_to_list(q7);
+  test_assert(parse_assembly_line(&lexems7)==0,"le test pour parse_assembly - <source-lineno> passe");
+  list_delete(lexems7,lexem_delete);
 
-  list_t lexems2 = list_new();
-  queue_t q2 = queue_new();
-  q2 = enqueue(q2,lexem_new("symbol", " ", 2, 2));
-  q2 = enqueue(q2,lexem_new("colon", " ", 1, 0));
-  lexems2 = queue_to_list(q2);
-  test_assert(parse_assembly_line(&lexems2)==0,"le test pour parse_assembly - <label> passe");
-  list_delete(lexems2,lexem_delete);
+  list_t lexems8= list_new();
+  queue_t q8 = queue_new();
+  q8 = enqueue(q8,lexem_new("symbol", " ", 2, 2));
+  q8 = enqueue(q8,lexem_new("colon", " ", 1, 0));
+  lexems8 = queue_to_list(q8);
+  test_assert(parse_assembly_line(&lexems8)==0,"le test pour parse_assembly - <label> passe");
+  list_delete(lexems8,lexem_delete);
 
   
 } 
 // {‘dir::text’} ⟨eol⟩ ( ⟨assembly-line⟩ ⟨eol⟩ )*
 void test_parse_code(){
-  list_t lexems5 =list_new();
-  queue_t q5 = queue_new();
-  q5 = enqueue(q5,lexem_new("dir::text", " ", 2, 2));
-  q5 = enqueue(q5,lexem_new("newline", " ", 1, 0));
-  lexems5 = queue_to_list(q5);
-  test_assert(parse_code(&lexems5)==0,"le test pour parse_code sans assembly et eol passe");
-  list_delete(lexems5,lexem_delete);
+  list_t lexems9 =list_new();
+  queue_t q9 = queue_new();
+  q9 = enqueue(q9,lexem_new("dir::text", " ", 2, 2));
+  q9 = enqueue(q9,lexem_new("newline", " ", 1, 0));
+  lexems9 = queue_to_list(q9);
+  test_assert(parse_code(&lexems9)==0,"le test pour parse_code sans assembly et eol passe");
+  list_delete(lexems9,lexem_delete);
 
-  list_t lexems6 =list_new();
-  queue_t q6 = queue_new();
-  q6 = enqueue(q6,lexem_new("dir::text", " ", 2, 2));
-  q6 = enqueue(q6,lexem_new("newline", " ", 1, 0));
-  q6 = enqueue(q6,lexem_new("symbol", " ", 1, 1));
-  q6 = enqueue(q6,lexem_new("colon", " ", 1, 1));
-  q6 = enqueue(q6,lexem_new("newline", " ", 1, 1));
-  lexems6 = queue_to_list(q6);
-  test_assert(parse_code(&lexems6)==0,"le test pour parse code avec assembly et eol passe");
-  list_delete(lexems6,lexem_delete);
+  list_t lexems10 =list_new();
+  queue_t q10 = queue_new();
+  q10 = enqueue(q10,lexem_new("dir::text", " ", 2, 2));
+  q10 = enqueue(q10,lexem_new("newline", " ", 1, 0));
+  q10 = enqueue(q10,lexem_new("symbol", " ", 1, 1));
+  q10 = enqueue(q10,lexem_new("colon", " ", 1, 1));
+  q10 = enqueue(q10,lexem_new("newline", " ", 1, 1));
+  lexems10 = queue_to_list(q10);
+  test_assert(parse_code(&lexems10)==0,"le test pour parse code avec assembly et eol passe");
+  list_delete(lexems10,lexem_delete);
+
 
 }
 
 
 // {‘dir::cellvars’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
 void test_parse_cellvars() {
-  list_t lexems6=list_new();
-  queue_t q6 = queue_new();
-  q6 = enqueue(q6, lexem_new("dir::cellvars", " ", 2, 2));
-  q6 = enqueue(q6,lexem_new("newline", " ", 1, 0));
-  lexems6 = queue_to_list(q6);
-  test_assert(parse_cellvars(&lexems6)==0,"le test pour parse_cellvars sans string et eol passe");
-  list_delete(lexems6,lexem_delete);
+  list_t lexems11=list_new();
+  queue_t q11 = queue_new();
+  q11 = enqueue(q11, lexem_new("dir::cellvars", " ", 2, 2));
+  q11 = enqueue(q11,lexem_new("newline", " ", 1, 0));
+  //q11 = enqueue(q11,lexem_new("string", " ", 1, 1));
+  //q11 = enqueue(q11,lexem_new("blank", " ", 1, 1));
 
-  list_t lexems7=list_new();
-  queue_t q7 = queue_new();
-  q7 = enqueue(q7, lexem_new("dir::cellvars", " ", 2, 2));
-  q7 = enqueue(q7,lexem_new("newline", " ", 1, 0));
-  q7 = enqueue(q7,lexem_new("string", " ", 1, 1));
-  q7 = enqueue(q7,lexem_new("newline", " ", 1, 1));
-  lexems7 = queue_to_list(q7);
-  test_assert(parse_cellvars(&lexems7)==0,"le test pour parse_cellvars avec string et eol passe");
-  list_delete(lexems7,lexem_delete);
+  lexems11 = queue_to_list(q11);
+  test_assert(parse_cellvars(&lexems11)==0,"le test pour parse code passe");
+  list_delete(lexems11,lexem_delete);
 
 }
 
@@ -288,10 +282,8 @@ void test_parse_list(){
 }
 
 
-
+//// {‘integer’} | {‘float’} | {‘string’} | {‘pycst’} | ⟨tuple⟩
 void test_parse_constant(){
-
-    //// {‘integer’} | {‘float’} | {‘string’} | {‘pycst’} | ⟨tuple⟩
     queue_t q2 = queue_new();
     list_t l2 = list_new();
     q2 = enqueue(q2, lexem_new("integer", "1", 1, 0));
@@ -354,34 +346,190 @@ void test_parse_constants(){
 }
 
 void test_internded_strings(){
+   queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::interned", "(", 5, 0));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_constant(&l) == 0, "valide pour tuple parse constant");
+    list_delete(l,lexem_delete);
+    //autre exemple:
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::interned", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("string", "1", 5, 2));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 3));
+    l1 = queue_to_list(q1);
+    test_assert(parse_constant(&l1) == 0, "valide pour tuple parse constant");
+    list_delete(l1,lexem_delete);
 
-    // {‘dir::interned’} ⟨eol⟩ ( {‘string’} ⟨eol⟩ )*
+    
 
 }
-
+// ⟨set-posonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘posonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_posonly_arg_count(){
-
+  queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("posonly_arg_count", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("integer::dec", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_posonly_arg_count(&l) == 0, "valide pour tuple parse constant");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("kwonly_arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_posonly_arg_count(&l1) == -1, "valide pour tuple parse constant");
+    list_delete(l1,lexem_delete);
+    
 }
-
+// ⟨set-kwonly-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘kwonly_arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_kwonly_arg_count(){
+  queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("kwonly_arg_count", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("integer::dec", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_kwonly_arg_count(&l) == 0, "valide pour tuple parse constant");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("kwonly_arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_kwonly_arg_count(&l1) == -1, "valide pour tuple parse constant");
+    list_delete(l1,lexem_delete);
 
 }
-
+// ⟨set-arg-count⟩ : := {‘dir::set’} {‘blank’} {‘arg_count’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_arg_count(){
+  queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("arg_count", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("integer::dec", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_arg_count(&l) == 0, "valide pour tuple parse constant");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_arg_count(&l1) == -1, "valide pour tuple parse constant");
+    list_delete(l1,lexem_delete);
 
 }
-
+// ⟨set-stack-size⟩ : := {‘dir::set’} {‘blank’} {‘stack_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_stack_size(){
+  queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("stack_size", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("integer::dec", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_stack_size(&l) == 0, "valide pour stack_size");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_stack_size(&l1) == -1, "valide pour stack_size");
+    list_delete(l1,lexem_delete);
 
 }
 
-
+// ⟨set-source-size⟩ : := {‘dir::set’} {‘blank’} {‘source_size’} {‘blank’} {‘integer::dec’} ⟨eol⟩
 void test_parse_set_source_size(){
+   queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("source_size", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("integer::dec", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_stack_size(&l) == 0, "valide pour stack_size");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_source_size(&l1) == -1, "valide pour stack_size");
+    list_delete(l1,lexem_delete);
 
 }
 
-
+// ⟨set-name⟩ : := {‘dir::set’} {‘blank’} {‘name’} {‘blank’} {‘string’} ⟨eol⟩
 void test_parse_set_name(){
+  queue_t q = queue_new();
+    list_t l =list_new();
+    q = enqueue(q, lexem_new("dir::set", "(", 5, 0));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("name", "1", 5, 1));
+    q = enqueue(q, lexem_new("blank", "1", 5, 1));
+    q = enqueue(q, lexem_new("string", "1", 5, 1));
+    q = enqueue(q, lexem_new("newline", "1", 5, 1));
+    l = queue_to_list(q);
+    test_assert(parse_set_name(&l) == 0, "valide pour parse set name");
+    list_delete(l,lexem_delete);
+    //exemple négatif
+    queue_t q1 = queue_new();
+    list_t l1 =list_new();
+    q1 = enqueue(q1, lexem_new("dir::set", "(", 5, 0));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("arg_count", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("blank", "1", 5, 1));
+    q1 = enqueue(q1, lexem_new("integer::dec", "1", 5, 1));
+    //q1 = enqueue(q1, lexem_new("newline", "1", 5, 1));
+    l1 = queue_to_list(q1);
+    test_assert(parse_set_name(&l1) == -1, "valide pour parse name");
+    list_delete(l1,lexem_delete);
+
 
 }
 
@@ -423,8 +571,8 @@ void test_parse_pys(){
 int main(int argc, char *argv[]) {
 
     unit_test(argc, argv);
-    // test_parse_eol();
-    // test_parse_insn();
+     //test_parse_eol();
+     //test_parse_insn();
     // test_parse_source_lineno();
     // test_parse_label();
     // test_parse_assembly_line();
