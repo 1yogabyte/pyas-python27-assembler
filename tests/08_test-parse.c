@@ -351,7 +351,7 @@ void test_internded_strings(){
     q = enqueue(q, lexem_new("dir::interned", "(", 5, 0));
     q = enqueue(q, lexem_new("newline", "1", 5, 1));
     l = queue_to_list(q);
-    test_assert(parse_constant(&l) == 0, "valide pour tuple parse constant");
+    test_assert(parse_interned_strings(&l) == 0, "valide pour tuple parse constant");
     list_delete(l,lexem_delete);
     //autre exemple:
     queue_t q1 = queue_new();
@@ -361,7 +361,7 @@ void test_internded_strings(){
     q1 = enqueue(q1, lexem_new("string", "1", 5, 2));
     q1 = enqueue(q1, lexem_new("blank", "1", 5, 3));
     l1 = queue_to_list(q1);
-    test_assert(parse_constant(&l1) == 0, "valide pour tuple parse constant");
+    test_assert(parse_interned_strings(&l1) == 0, "valide pour tuple parse constant");
     list_delete(l1,lexem_delete);
 
     
@@ -641,21 +641,21 @@ void test_parse_pys(){
 int main(int argc, char *argv[]) {
 
     unit_test(argc, argv);
-     //test_parse_eol();
-     //test_parse_insn();
-    // test_parse_source_lineno();
-    // test_parse_label();
-    // test_parse_assembly_line();
-    // test_parse_code();
-    // test_parse_cellvars();
-    // test_parse_freevars();
-    // test_parse_varnames();
-    // test_parse_names();
-    // test_parse_tuple();
-    // test_parse_list();
-    // test_parse_constant();
+    test_parse_eol();
+    test_parse_insn();
+    test_parse_source_lineno();
+    test_parse_label();
+    test_parse_assembly_line();
+    test_parse_code();
+    test_parse_cellvars();
+     test_parse_freevars();
+     test_parse_varnames();
+     test_parse_names();
+     test_parse_tuple();
+     test_parse_list();
+     test_parse_constant();
     test_parse_constants();
-    // test_internded_strings();
+     //test_internded_strings();
     // test_parse_set_posonly_arg_count();
     // test_parse_set_kwonly_arg_count();
     // test_parse_set_arg_count();
