@@ -709,26 +709,21 @@ int parse_cellvars(list_t *lexems) {
 int parse_code(list_t *lexems) {
     printf("Parsing code :\n");
 
-    if (!next_lexem_is(lexems, "dir::text")) {
-        print_parse_error("Expected 'dir::text'", lexems);
-        return -1;
-    }
-
-    lexem_advance(lexems); // Consume 'dir::text'
-
-    if (!parse_eol(lexems)) {
-        print_parse_error("Expected end of line after 'dir::text'", lexems);
-        return -1;
-    }
-
-    while (parse_assembly_line(lexems) == 0) {
-        if (!parse_eol(lexems)) {
-            print_parse_error("Expected end of line after assembly line", lexems);
-            return -1;
+    if(next_lexem_is(lexems, "dir::text") == 1) {
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(parse_eol(lexems) == 0) {
+            lexem_t le = lexem_advance(lexems);
+            lexem_delete(le);
+            while(parse_assembly_line(lexems) == 0) {
+                if(parse_eol(lexems) != 0) {
+                    return -1;
+                }
+            }
+            return 0;
         }
     }
-
-    return 0;
+    return -1;
 }
 
 // ⟨insn⟩ | ⟨source-lineno⟩ | ⟨label⟩
@@ -755,16 +750,14 @@ int parse_label(list_t *lexems) {
     printf("Parsing label :\n");
 
     if(next_lexem_is(lexems, "symbol") == 1) {
-        lexem_advance(lexems);
-        if(next_lexem_is(lexems, "blank") == 1) {
-            lexem_advance(lexems);
-            if(next_lexem_is(lexems, "colon") == 1) {
-                lexem_advance(lexems);
-                return 0;
-            }
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(next_lexem_is(lexems, "colon") == 1) {
+            return 0;
         }
     }
-    return 0;
+    
+    return -1;
 }
 
 // {‘dir::line’} {‘blank’} {‘integer::dec’}
@@ -772,15 +765,12 @@ int parse_source_lineno(list_t *lexems) {
     printf("Parsing source line number :\n");
 
     if (next_lexem_is(lexems, "dir::line") == 1) {
-        lexem_advance(lexems);
-        if (next_lexem_is(lexems, "blank") == 1) {
-            lexem_advance(lexems);
-            if (next_lexem_is(lexems, "integer::dec") == 1) {
-                lexem_advance(lexems);
-                return 0;
-            }
-        } 
-    }
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if (next_lexem_is(lexems, "integer::dec") == 1) {
+            return 0;
+        }
+    } 
     return -1;
 }
 
@@ -789,14 +779,13 @@ int parse_insn(list_t *lexems) {
     printf("Parsing instruction :\n");
 
     if (next_lexem_is(lexems, "insn::0") == 1) {
-        lexem_advance(lexems);
         return 0;
     }
 
     if (next_lexem_is(lexems, "insn::1") == 1) {
-        lexem_advance(lexems);
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
         if (next_lexem_is(lexems, "integer::dec") == 1 || next_lexem_is(lexems, "symbol") == 1) {
-            lexem_advance(lexems);
             return 0;
         }
     }
