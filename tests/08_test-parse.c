@@ -151,7 +151,6 @@ void test_parse_code(){
   test_assert(parse_code(&lexems6)==0,"le test pour parse code avec assembly et eol passe");
   list_delete(lexems6,lexem_delete);
 
-
 }
 
 
@@ -161,12 +160,19 @@ void test_parse_cellvars() {
   queue_t q6 = queue_new();
   q6 = enqueue(q6, lexem_new("dir::cellvars", " ", 2, 2));
   q6 = enqueue(q6,lexem_new("newline", " ", 1, 0));
-  q6 = enqueue(q6,lexem_new("string", " ", 1, 1));
-  q6 = enqueue(q6,lexem_new("blank", " ", 1, 1));
-
   lexems6 = queue_to_list(q6);
-  test_assert(parse_code(&lexems6)==0,"le test pour parse code passe");
+  test_assert(parse_cellvars(&lexems6)==0,"le test pour parse_cellvars sans string et eol passe");
   list_delete(lexems6,lexem_delete);
+
+  list_t lexems7=list_new();
+  queue_t q7 = queue_new();
+  q7 = enqueue(q7, lexem_new("dir::cellvars", " ", 2, 2));
+  q7 = enqueue(q7,lexem_new("newline", " ", 1, 0));
+  q7 = enqueue(q7,lexem_new("string", " ", 1, 1));
+  q7 = enqueue(q7,lexem_new("newline", " ", 1, 1));
+  lexems7 = queue_to_list(q7);
+  test_assert(parse_cellvars(&lexems7)==0,"le test pour parse_cellvars avec string et eol passe");
+  list_delete(lexems7,lexem_delete);
 
 }
 
@@ -302,8 +308,8 @@ int main(int argc, char *argv[]) {
     // test_parse_source_lineno();
     // test_parse_label();
     // test_parse_assembly_line();
-    test_parse_code();
-    // test_parse_cellvars();
+    // test_parse_code();
+    test_parse_cellvars();
     // test_parse_names();
     // test_parse_tuple();
     // test_parse_list();

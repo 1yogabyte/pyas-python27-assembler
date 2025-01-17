@@ -681,28 +681,26 @@ int parse_freevars(list_t *lexems) {
 int parse_cellvars(list_t *lexems) {
     printf("Parsing cellvars :\n");
 
-    if (!next_lexem_is(lexems, "dir::cellvars")) {
-        print_parse_error("Expected 'dir::cellvars'", lexems);
-        return -1;
-    }
-
-    lexem_advance(lexems); // Consume 'dir::cellvars'
-
-    if (!parse_eol(lexems)) {
-        print_parse_error("Expected end of line after 'dir::cellvars'", lexems);
-        return -1;
-    }
-
-    while (next_lexem_is(lexems, "string")) {
-        lexem_advance(lexems); // Consume 'string'
-
-        if (!parse_eol(lexems)) {
-            print_parse_error("Expected end of line after 'string'", lexems);
-            return -1;
+    if(next_lexem_is(lexems, "dir::cellvars") == 1) {
+        lexem_t le = lexem_advance(lexems);
+        lexem_delete(le);
+        if(parse_eol(lexems) == 0) {
+            if(*lexems == NULL) {
+                return 0;
+            }
+            else{
+                while(next_lexem_is(lexems, "string") == 1) {
+                    lexem_t le = lexem_advance(lexems);
+                    lexem_delete(le);
+                    if(parse_eol(lexems) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
         }
     }
-
-    return 0;
+    return -1;
 }
 
 // {‘dir::text’} ⟨eol⟩ ( ⟨assembly-line⟩ ⟨eol⟩ )*
@@ -715,12 +713,19 @@ int parse_code(list_t *lexems) {
         if(parse_eol(lexems) == 0) {
             lexem_t le = lexem_advance(lexems);
             lexem_delete(le);
-            while(parse_assembly_line(lexems) == 0) {
-                if(parse_eol(lexems) != 0) {
-                    return -1;
-                }
+            if(*lexems == NULL) {
+                return 0;
             }
-            return 0;
+            else{
+                while(parse_assembly_line(lexems) == 0) {
+                    lexem_t le = lexem_advance(lexems);
+                    lexem_delete(le);
+                    if(parse_eol(lexems) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
         }
     }
     return -1;
@@ -730,18 +735,9 @@ int parse_code(list_t *lexems) {
 int parse_assembly_line(list_t *lexems) {
     printf("Parsing assembly line :\n");
 
-    if (parse_insn(lexems) == 0) {
+    if (parse_insn(lexems) == 0 || parse_source_lineno(lexems) == 0 || parse_label(lexems) == 0) {
         return 0;
     }
-
-    if (parse_source_lineno(lexems) == 0) {
-        return 0;
-    }
-
-    if (parse_label(lexems) == 0) {
-        return 0;
-    }
-
     return -1;
 }
 
