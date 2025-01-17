@@ -4,7 +4,9 @@
 #include <assert.h>
 #include <pyas/pyobj.h>
 
-
+int main(){
+    return 0;
+}
 /* PASER PAS FINI !!!
     int main(int argc, char *argv[]) {
     if (argc < 3) {
