@@ -1,32 +1,17 @@
 # README Projet informatique SEI SICOM, assembleur Python
 
-## Rappel sur les rendus
-Les rendus de chaque incrément et le rendu final sont attendus sur Git.
 
-C'est l'état du dépôt sur le serveur à la date du rendu qui fait foi.
+## Objectif du projet
 
-Aucun rendu par mail !
+L'objectif de ce projet est de produire un assembleur Python 2.7 capable de lire un fichier en langage assembleur Python (.pys) et d'écrire un fichier binaire associé (.pyc). Le fichier binaire produit doit être correctement exécuté par la machine virtuelle Python 2.7. Ce projet est divisé en quatre sections ou livrables :
 
-Pour l'examen, il est nécessaire que votre code compile et fonctionne sur les machines Phelma sous Linux.
+1. **Livrable 1** : Mettre en place un moteur d'expressions régulières.
+2. **Livrable 2** : Reconnaître et extraire les lexèmes du fichier assembleur Python (.pys).
+3. **Livrable 3** : Réaliser l'analyse syntaxique du fichier assembleur.
+4. **Livrable 4** : Produire le fichier binaire Python (.pyc). (Pas traité)
 
 
-## Contenu attendu pour votre dépot Git
-
-Votre dépôt Git devra contenir a minima :
-* Un fichier `README.md` à la racine (ce fichier, à mettre à jour en ajoutant une section à chaque incrément), qui explique brièvement l'état du code, comment le compiler, comment l'exécuter, comment tester vos programmes ;
-* Un fichier `Makefile` qui permet de compiler avec la commande make (conserver et utiliser celui fourni) ;
-* Votre code source, organisé en sous-répertoires. Les fichiers `.c` contenant les programmes principaux attendus (livrables) seront plaçés dans le un sous-répertoire nommé `progs` ;
-* Tous vos programmes principaux de test et les informations indiquant tous les tests que vous avez réalisés, dans le répertoire `tests` (voir les exemples fournis) ;
-* Les autres fichiers nécessaires au fonctionnement de votre projet - typiquement le fichier de description des lexèmes, etc.
-
-A l'inverse, un dépôt `git` ne doit PAS contenir :
-* les fichiers binaires objet `.o` et les binaires exécutables : ils sont régénérés à chaque fois !
-
-Le fichier `.gitignore` fourni à la racine du dépôt permet déjà que tous les fichiers objet `.o` ou et tous les fichiers d'extension `.exe` soient ignorés par `git`. Vous pouvez modifier / étendre ce fichier si besoin.
-
-## Structure typique du dépôt
-
-Nous conseillons de vous inspirer de l'arborescence suivante pour votre dépot git :
+## Structure code
 
 ```bash
 Racine du dépôt git
@@ -43,111 +28,94 @@ Racine du dépôt git
      |_ les fichiers source .c de tous les main de test
             et les éventuelles données  nécessaires à ces tests
       |_ howto
-          |_ la documentation de l\'outil unitest.c fourni pour les tests
+         |_ la documentation de outil unitest.c fourni pour les tests
+      |_ lex
+         |_ oracle : Ce fichier contient les résultats attendus (oracle) pour les tests, permettant de vérifier la validité des sorties générées par votre programme.
+         |_ python : Ce fichier contient le code source en Python utilisé pour générer le code assembleur.
+         |_ source : Ce fichier contient le code assembleur généré à partir du fichier Python.
+         |_ regexp_file.txt : Ce fichier contient les définitions des expressions régulières utilisées pour le traitement et analyse des fichiers assembleur.
   |_ test-data
      |_ les fichiers éventuels nécessaires à vos test
          (typiquement les fichiers de données et oracles)
 ```
 
-Notez que les éléments de code fournis ("*bootstrap*", voir site WWW du projet) respectent cette structure attendue pour votre dépot `git`. Comme vous avez décidément tout intérêt à vous y conformer (en plus de gagner instantément en efficacité et en précision), les sections ci-dessous expliquent donc comment utiliser le code fourni.
+## Livrable 1
 
+### Description
 
-## Comment travailler
+Dans cette première partie, nous avons créé et testé un moteur d'expressions régulières. Ce moteur est réalisé à l'aide du programme `regexp_read.exe`, qui permet de parser les expressions régulières. Nous avons également créé un autre programme exécutable appelé `regexp-match.exe`, qui vérifie si les expressions régulières correspondent au début d'une chaîne de caractères.
 
-Tout de passe dans le répertoire du bootstrap fourni :
+### Avancement
+
+Nous avons terminé et testé cette partie dans un délai relativement court. Nous avons complété les fonctions des fichiers `chargroup.c`, `list.c`, `queue.c` et `regexp.c` pour créer et tester les programmes `regexp-read` et `regexp-match`.
+
+### Compilation et exécution
+
+Pour compiler le code de cette première section, exécutez la commande suivante dans le terminal :
+
 ```bash
-$ cd bootstrap
-bootstrap$
+make
+```
+Pour exécuter les fichiers, utilisez :
+
+```bash
+./progs/regexp-read.exe 'abc+a' # Expression reguliere comme argument sur terminal
+./progs/regexp-match.exe 'a+b' 'abbbb' # Expression reguliere et source qui est un chaine de caractere
 ```
 
-Si vous avez une machine (virtuelle ou pas) sous *Ubuntu*, assurez-vous d'avoir tous les paquets installés (nécessite le droit d'administrer cette machine, vous n'avez pas à exécuter cette commande sur les machines de l'école) :
+Ou simplement :
 
 ```bash
-bootstrap$ make my-box-stylish
+make progs/regexp-read.exe@check
+make progs/regexp-match.exe@check
+```
+Ces commandes permettent de compiler, exécuter et vérifier les fuites de mémoire avec Valgrind.
+
+#### Tests
+
+Pour tester les fonctions `regexp_read` et `regexp_match`, vous pouvez utiliser les commandes suivantes :
+
+```bash
+make tests/04_test-regexp-read.exe@check
+make tests/05_test-regexp.exe@check
 ```
 
-Ensuite il faut paramétrer les logiciels, là tout le monde doit le faire une fois sur chaque machine utilisée pour le projet :
+## Livrable 2
+
+### Description
+
+Dans cette deuxième partie, nous avons travaillé sur la reconnaissance et l'extraction des lexèmes du fichier assembleur Python (.pys). Cette étape est cruciale pour l'analyse lexicale, qui permet de transformer le code source en une série de tokens compréhensibles par la machine.
+
+### Avancement
+
+Nous avons terminé et testé cette partie avec succès. Nous avons implémenté les fonctions nécessaires dans les fichiers `prog/lexer.c` pour extraire les lexèmes du fichier assembleur. Les programmes `lexer` est été créé et testé pour s'assurer qu'il fonction correctement.
+
+### Compilation et exécution
+
+Pour compiler le code de cette deuxième section, exécutez la commande suivante dans le terminal :
 
 ```bash
-bootstrap$ make pimp-my-ride && source ~/.bashrc
+make
 ```
 
-L'installation des logiciels est alors terminée.
-
-Sauf pour créer les programmes du rendu, vous êtes censé mettre au point votre code à travers des tests. Un module `foo` est réputé être constitué des fichiers :
-* `src/foo.c` (son code source),
-* `include/pyas/foo.h` (son interface) et
-* `tests/test-foo.c` (son test).
-
-Idéalement, pour éviter d'être juge et partie et ainsi gagner en robustesse de développement, deux personnes participent à la mise au point d'un même module :
-1. Elles (re)définissent ensemble l'interface `include/pyas/foo.h`, puis, séparément :
-2. L'une d'elles définit et écrit le test `tests/test-foo.c` ;
-3. L'autre écrit le code du module `src/foo.c` ;
-4. Et elles rebouclent tant que les tests ne passent pas.
-
-Voir par exemple les ébauches des modules `list` et `regexp` fournies, et notamment la construction de leurs tests.
-
-Le système de test lui-même est documenté par l'exemple dans les `tests/howto/*.c*`, par fonctionnalités allant graduellement des plus basiques (au moins `01_test-examples-pass.c` et `02_test-examples-fail.c` sont à comprendre et à utiliser dans ce projet) aux plus ésotériques (`ZZ_test-implementation-*.c`, qui nécessitent déjà un certain entraînement avant d'en tirer pleinement profit).
-
-Pour (re)compiler et déboguer un test (99.99% de votre activité) :
-* Dans VSCode, cliquez sur le code source de `tests/test-foo.c` et appuyez sur F5 ;
-* Ou, dans un terminal, entrez la commande :
-
 ```bash
-bootstrap$ make tests/test-foo.exe@debug
+./progs/lexer.exe 'test-data/lex/regexp_file.txt' 'test-data/lex/source/totor_1.pys' # Fichier definition et Fichier source respectivement
 ```
 
-Vous ne devriez pas tarder à vous rendre compte qu'il est beaucoup plus facile, efficace et précis d'utiliser `make` dans un terminal, plutôt que passer son temps à cliquer sur le bon fichier à tester et appuyer sur F5... Les lignes ci-dessous tentent de vous en convaincre en listant les quelques autres commandes dont vous aurez besoin (en plus de celles de `git`).
+#### Test
 
-Pour (re)compiler *un* test et l'exécuter dans `valgrind` :
-
+Ce test contient les tests pour les fonctions `lexem` ainsi que la fonction `lex` qui retourne une liste de lexèmes valides.
 ```bash
-bootstrap$ make tests/test-foo.exe@runtest
+make tests/06_test-lexem.exe@check
+make tests/07_test-lex.exe@check
 ```
 
-Pour (re)compiler et exécuter tous les tests à la suite (sans `valgrind` ni le débogueur) :
+## Gestion du projet
 
-```bash
-bootstrap$ make runtests
-````
+Pour suivre l'avancement de notre projet, nous utilisons un outil appelé nTask. Cet outil nous permet de suivre et de répartir notre travail entre les membres de l'équipe. Grâce à nTask, nous pouvons gérer nos tâches, fixer des échéances et collaborer efficacement.
 
-Pour (re)compiler et exécuter tous les tests à la suite dans `valgrind` :
+Vous pouvez accéder à notre espace de travail nTask via le lien suivant :
 
-```bash
-bootstrap$ make checks
-````
+![Gestion du projet](image/gestion.png)
 
-Pour compiler les tests et les programmes à rendre :
-
-```bash
-bootstrap$ make
-```
-
-Pour faire le ménage (typiquement avant un `git push`, après un `git pull`, et aussi souvent que vous le voulez en fait) :
-
-```bash
-bootstrap$ make clean
-```
-
-Note : Si vous préférez `AddressSanitizer` à `valgrind`, vous ne pourrez travailler que depuis un terminal car il faut ajouter la définition `with=asan` aux invocations de `make` ci-dessus. Par exemple :
-
-```bash
-bootstrap$ make tests/test-foo.exe@debug with=asan
-```
-
-# Et pour les utilisateurs de MacOS ?
-
-Quelques efforts ont été fournis dans le bootrap pour que les utilisateurs de MacOS puissent se passer de la machine virtuelle pour les tâches les plus courantes. 
-
-Ainsi, sous MacOS, dès lors que vous avez installé les *Command Line Tools* (voir la documentation Apple ou [ici](https://osxdaily.com/2024/09/30/how-install-command-line-tools-macos-sonoma/)) ainsi que VSCode (*cf.* les nombreuses documentations en ligne ou [ici](https://code.visualstudio.com/docs/setup/mac)), vous devriez pouvoir : 
-* compiler / exécuter votre code depuis VSCode ;
-* compiler et exécuter votre code depuis le terminal grâce au `Makefile` fourni ;
-* et donc notamment exécuter les tests écrits avec l'outil `UniTest`. 
-
-Attention toutefois : 
-* Ces fonctionnalités sont expérimentales sous MacOS. Elles ne sont *pas* garanties ! 
-* Il n'existe pas de distribution de `valgrind` pour MacOS. Donc, par exemple, pas de `make tests@check`. Sous MacOS tentez plutôt d'utiliser `AddressSanitizer` (*cf.* la fin de la section précédente). 
-* Si votre version de MacOS est récente, vous ne pourrez pas installer `python2` (plus disponible sur les versions récentes de MacOS), générez vos fichiers de test Python sur les machines de l'école.
-
-Compte tenu de ces limitations, il est fortement conseillé aux utilisateurs de MacOS d'avoir une machine Linux Phelma ou une machine virtuelle Linux à portée de main : Ubuntu demeure l'environnement de travail de référence.
-
+[nTask - Gestion de projet](https://app.ntaskmanager.com/677c11d8af7100c81fa3fd5e)
