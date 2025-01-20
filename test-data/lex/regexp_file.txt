@@ -16,16 +16,15 @@ semicolon       ;
 
 # Numbers
 # Match floats by longest regexp first!
+integer::hex    0x[0-9]+
+number::dec     [0-9]+
+
 number::float   [0-9]+\.?[0-9]*[eE][\-\+]?[0-9]+
 number::float   [0-9]+\.[0-9]*
-number::float   \.[0-9]+
+
 number::uint    [0-9]+
 number::int     [\-\+]?[0-9]+
-integer::hex    0x[0-9]+
 
-# Strings and Symbols
-string          "^["\n]*"
-symbol          [a-zA-Z_][a-zA-Z0-9_]*
 
 # Python Constants
 pycst::None     None
@@ -52,6 +51,8 @@ dir::code_start \.code_start
 dir::code_end   \.code_end
 
 dir::varnames   \.varnames
+
+label           label_[0-9]+:
 
 # Instructions
 insn::0         STOP_CODE
@@ -201,3 +202,8 @@ insn::1         CALL_METHOD
 insn::1         CALL_FINALLY
 insn::1         POP_FINALLY
 
+
+
+# Strings and Symbols
+string          "^["\n]*"
+symbol          [_a-zA-Z][_a-zA-Z0-9]*

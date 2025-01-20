@@ -14,7 +14,7 @@
 static int re_match_zero_or_more(chargroup_t cg, list_t regexp, char *source, char **end, int len, int *error) {
   char *t = source;
 
-  while ('\0' != *t && (chargroup_has_char(cg, *t) || chargroup_has_char(cg, '.'))) {
+  while ('\0' != *t && (chargroup_has_char(cg, *t))) {
     if (*t == '\n' && !chargroup_has_char(cg, '\n')) {
       break;
     }
@@ -39,7 +39,7 @@ static int re_match_one_or_more(chargroup_t cg, list_t regexp, char *source, cha
 
 
 static int re_match_zero_or_one(chargroup_t cg, list_t regexp, char *source, char **end, int len, int *error) {
-  if (chargroup_has_char(cg, *source) || chargroup_has_char(cg, '.')) {
+  if (chargroup_has_char(cg, *source)) {
     return re_match(regexp, source + 1, end, len, error) || re_match(regexp, source, end, len, error);
   }
   return re_match(regexp, source, end, len, error);

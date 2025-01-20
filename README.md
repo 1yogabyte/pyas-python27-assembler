@@ -159,3 +159,9 @@ Vous pouvez accéder à notre espace de travail nTask via le lien suivant :
 ![Gestion du projet](image/gestion.png)
 
 [nTask - Gestion de projet](https://app.ntaskmanager.com/677c11d8af7100c81fa3fd5e)
+
+
+## Correction finale
+- Confusion entre les int et les float + hexadécimaux non reconnus --> On a changé l'ordre des définitions des lexems en plaçant hex en premier dans la section des numbers suivi de int et uint puis de float. La fonction re_read fonctionne bien mais la fonction re_match ne comprend pas le '.' même avec l'antislash \ ce qui fait  que la confusion entre les int et float persiste.
+
+- Ajout de la définition de label.
