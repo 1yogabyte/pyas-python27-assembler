@@ -1,167 +1,82 @@
-# README Projet informatique SEI SICOM, assembleur Python
+# Python 2.7 Assembler Project (C)
 
+## Project Goal
 
-## Objectif du projet
+This repository contains a C implementation of the early stages of a Python 2.7 assembler pipeline. The project reads Python assembly source files (`.pys`) and is intended to build a Python bytecode-related object (`.pyc` workflow target).
 
-L'objectif de ce projet est de produire un assembleur Python 2.7 capable de lire un fichier en langage assembleur Python (.pys) et d'écrire un fichier binaire associé (.pyc). Le fichier binaire produit doit être correctement exécuté par la machine virtuelle Python 2.7. Ce projet est divisé en quatre sections ou livrables :
+The coursework was split into four deliverables:
 
-1. **Livrable 1** : Mettre en place un moteur d'expressions régulières.
-2. **Livrable 2** : Reconnaître et extraire les lexèmes du fichier assembleur Python (.pys).
-3. **Livrable 3** : Réaliser l'analyse syntaxique du fichier assembleur.
-4. **Livrable 4** : Produire le fichier binaire Python (.pyc). (Pas traité)
+1. Deliverable 1: Regular-expression engine.
+2. Deliverable 2: Lexical analysis (lexeme extraction).
+3. Deliverable 3: Syntax analysis (parser and Python object scaffolding).
+4. Deliverable 4: Bytecode generation and serialization (not completed in this version).
 
+## Repository Structure
 
-## Structure code
-
-```bash
-Racine du dépôt git
-  |_ .gitignore : le fichier <gitignore>
-  |_ README.md : ce README (à mettre à jour !)
-  |_ Makefile : le fichier qui permet de tout compiler facilement (exécutable final, tests...)
-  |_ include/pyas
-     |_ tous les fichiers header .h de votre projet
-  |_ src    
-     |_ tous les fichiers source .c - sauf les programmes principaux et les tests
-  |_ progs
-     |_ les programmes principaux à livrer, i.e. les fichiers .c contenant les divers main()
-  |_ tests
-     |_ les fichiers source .c de tous les main de test
-            et les éventuelles données  nécessaires à ces tests
-      |_ howto
-         |_ la documentation de outil unitest.c fourni pour les tests
-      |_ lex
-         |_ oracle : Ce fichier contient les résultats attendus (oracle) pour les tests, permettant de vérifier la validité des sorties générées par votre programme.
-         |_ python : Ce fichier contient le code source en Python utilisé pour générer le code assembleur.
-         |_ source : Ce fichier contient le code assembleur généré à partir du fichier Python.
-         |_ regexp_file.txt : Ce fichier contient les définitions des expressions régulières utilisées pour le traitement et analyse des fichiers assembleur.
-  |_ test-data
-     |_ les fichiers éventuels nécessaires à vos test
-         (typiquement les fichiers de données et oracles)
+```text
+.
+|- .gitignore
+|- README.md
+|- Makefile
+|- include/
+|  |- pyas/      # Public headers
+|  |- unitest/   # Unit test framework headers
+|- src/          # Library implementation files
+|- prog/         # Main programs
+|- tests/        # Unit tests
+|- test-data/    # Test fixtures and expected data
+|- image/        # Non-code images (kept minimal for publication safety)
 ```
 
-## Livrable 1
+## Build and Run
 
-### Description
-
-Dans cette première partie, nous avons créé et testé un moteur d'expressions régulières. Ce moteur est réalisé à l'aide du programme `regexp_read.exe`, qui permet de parser les expressions régulières. Nous avons également créé un autre programme exécutable appelé `regexp-match.exe`, qui vérifie si les expressions régulières correspondent au début d'une chaîne de caractères.
-
-### Avancement
-
-Nous avons terminé et testé cette partie dans un délai relativement court. Nous avons complété les fonctions des fichiers `chargroup.c`, `list.c`, `queue.c` et `regexp.c` pour créer et tester les programmes `regexp-read` et `regexp-match`.
-
-### Compilation et exécution
-
-Pour compiler le code de cette première section, exécutez la commande suivante dans le terminal :
-
-```bash
-make
-```
-Pour exécuter les fichiers, utilisez :
-
-```bash
-./progs/regexp-read.exe 'abc+a' # Expression reguliere comme argument sur terminal
-./progs/regexp-match.exe 'a+b' 'abbbb' # Expression reguliere et source qui est un chaine de caractere
-```
-
-Ou simplement :
-
-```bash
-make progs/regexp-read.exe@check
-make progs/regexp-match.exe@check
-```
-Ces commandes permettent de compiler, exécuter et vérifier les fuites de mémoire avec Valgrind.
-
-#### Tests
-
-Pour tester les fonctions `regexp_read` et `regexp_match`, vous pouvez utiliser les commandes suivantes :
-
-```bash
-make tests/04_test-regexp-read.exe@check
-make tests/05_test-regexp.exe@check
-```
-
-## Livrable 2
-
-### Description
-
-Dans cette deuxième partie, nous avons travaillé sur la reconnaissance et l'extraction des lexèmes du fichier assembleur Python (.pys). Cette étape est cruciale pour l'analyse lexicale, qui permet de transformer le code source en une série de tokens compréhensibles par la machine.
-
-### Avancement
-
-Nous avons terminé et testé cette partie avec succès. Nous avons implémenté les fonctions nécessaires dans les fichiers `prog/lexer.c` pour extraire les lexèmes du fichier assembleur. Les programmes `lexer` est été créé et testé pour s'assurer qu'il fonction correctement.
-
-### Compilation et exécution
-
-Pour compiler le code de cette deuxième section, exécutez la commande suivante dans le terminal :
+Build all programs and tests:
 
 ```bash
 make
 ```
 
-```bash
-./progs/lexer.exe 'test-data/lex/regexp_file.txt' 'test-data/lex/source/totor_1.pys' # Fichier definition et Fichier source respectivement
-```
-
-#### Test
-
-Ce test contient les tests pour les fonctions `lexem` ainsi que la fonction `lex` qui retourne une liste de lexèmes valides.
-```bash
-make tests/06_test-lexem.exe@check
-make tests/07_test-lex.exe@check
-```
-
-## Livrable 3
-
-### Description
-
-Dans cette partie, nous devons vérifier si les phrases formeés par les mots du code assembleur sont correctes. L'objectif est de faire una analyse syntaxique sur la liste de lexèmes qu'on a obtenue par le lexer et d'effectuer une construction d'un objet Python.
-
-### Avancement
-
-Nous avons créer les fonctions parse_blabla (parse.c et parse.h) pour analyser les grammaire spécifique liée au code assembleur et effectué les tests unitaires pour le fonctionnement des fonctions (08_test-parse.c). Ensuite, on a construit une structure sur l'objet python et crée les fonctions correspondantes (ex. pyobj_new, pyobj_delete, etc.) mais nous n'avons pas assez de temps pour faire des tests complets. En conclusion, on n'a pas réussit de terminer cette partie.
-
-### Compilation et exécution
-
-Pour compiler le code de cette section, exécutez la commande suivante dans le terminal :
+Run lexer example:
 
 ```bash
-make
+./prog/lexer.exe test-data/lex/regexp_file.txt test-data/lex/source/totor_1.pys
 ```
-Pour le parser, il n'est pas vraiment marché. Nous avons mis en commentaire les fonctions qu'on n'a pas encore testé.
-```bash
-./progs/parser.exe 'test-data/lex/regexp_file.txt' 'test-data/lex/source/totor_1.pys' # Fichier definition et Fichier source respectivement
-```
-#### Test
 
-Ce test contient les tests pour les fonctions `parse` ainsi que la fonction `pyobj_new` qui crée un objet Python avec le type spécifique.
+Run parser entrypoint:
 
 ```bash
-make tests/08_test-parse.exe@check
-make tests/09_test-pyobj.exe@check
+./prog/parser.exe test-data/lex/regexp_file.txt test-data/lex/source/totor_1.pys
 ```
 
-# Livrable 4
+Run all test executables:
 
-### Description
+```bash
+make runtests
+```
 
-Dans cette section, les objectifs sont de générer le bytecode pour la VM Python à partir des instructions de la section .text, de générer lnotab et de sérialiser l'objet Python.
+## Current Status
 
-### Avancement
+1. Regex engine and lexer are implemented and tested.
+2. Parser support is partially implemented and under stabilization.
+3. Python object serialization/bytecode generation is not complete in this repository version.
 
-Nous n'avons pas travaillé jusqu'à cette partie en raision de la contrainte du temps.
+## Publication Safety
 
-## Gestion du projet
+This public repository intentionally excludes school-specific artifacts when there is any doubt about redistribution rights.
 
-Pour suivre l'avancement de notre projet, nous utilisons un outil appelé nTask. Cet outil nous permet de suivre et de répartir notre travail entre les membres de l'équipe. Grâce à nTask, nous pouvons gérer nos tâches, fixer des échéances et collaborer efficacement.
+Public by default:
 
-Vous pouvez accéder à notre espace de travail nTask via le lien suivant :
+1. Source code (`src`, `include`, `prog`).
+2. Tests and fixtures required to validate code behavior.
+3. Build files and this README.
 
-![Gestion du projet](image/gestion.png)
+Private by default:
 
-[nTask - Gestion de projet](https://app.ntaskmanager.com/677c11d8af7100c81fa3fd5e)
+1. Course/subject PDF documents.
+2. Planning/management artifacts and related screenshots.
+3. Any document that may contain institution-specific distribution restrictions.
 
+## Notes
 
-## Correction finale
-- Confusion entre les int et les float + hexadécimaux non reconnus --> On a changé l'ordre des définitions des lexems en plaçant hex en premier dans la section des numbers suivi de int et uint puis de float. La fonction re_read fonctionne bien mais la fonction re_match ne comprend pas le '.' même avec l'antislash \ ce qui fait  que la confusion entre les int et float persiste.
-
-- Ajout de la définition de label.
+1. The parser was completed only to a practical level for coursework milestones.
+2. The full bytecode pipeline (Deliverable 4) remains out of scope for this published version.

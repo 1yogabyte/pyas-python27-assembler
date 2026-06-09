@@ -23,24 +23,24 @@ void print_lexemes(list_t lexem_list) {
 
 int main(int argc, char *argv[]) {
     if (argc < 3) {
-        fprintf(stderr, "Usage : %s <lex_defs> <source>\n", argv[0]);
+        fprintf(stderr, "Usage: %s <lex_defs> <source>\n", argv[0]);
         return EXIT_FAILURE;
     }
 
     char *lex_defs_file = argv[1];
     char *source_file = argv[2];
 
-    printf("Analyse lexicale...\n");
+    printf("Running lexical analysis...\n");
 
-    //Charger les définitions lexicales et analyser le fichier source
+    // Load lexical definitions and analyze the source file.
     list_t lexem_list = lex(lex_defs_file, source_file);
 
     if (lexem_list == NULL) {
-        fprintf(stderr, "Erreur : Aucun lexème n'a pu être généré.\n");
+        fprintf(stderr, "Error: no lexeme could be generated.\n");
         exit(EXIT_FAILURE);
     }
 
-    //Afficher les lexèmes reconnus
+    // Print recognized lexemes.
     list_print(lexem_list, lexem_print);
 
     exit(EXIT_SUCCESS);

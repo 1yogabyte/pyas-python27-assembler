@@ -8,7 +8,7 @@
 #include <pyas/all.h>
 
 void core_test_lexem() {
-  test_suite("Test des fonctions lexem");
+  test_suite("Lexem function tests");
 
   lexem_t lex  = NULL;
 
@@ -47,11 +47,11 @@ void core_test_lexem() {
 void test_lexem_parse_peek() {
 
   //test lexem_peek
-  test_suite("Test des lexem_peek");
+  test_suite("lexem_peek tests");
   test_suite("blank ,comment,IDENTIFIER");
   queue_t lexems = queue_new();
   lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
-  lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
+  lexem_t comment_lexem = lexem_new("comment", "# Comment", 1, 0);
   lexem_t valid_lexem = lexem_new("IDENTIFIER", "my_var", 2, 0);
 
   lexems = enqueue(lexems, blank_lexem);
@@ -61,9 +61,9 @@ void test_lexem_parse_peek() {
   list_t lex_list = queue_to_list(lexems);
 
   lexem_t result = lexem_peek(&lex_list); 
-  test_assert(result != NULL, "lexem_peek retourne un lexème valide");
-  test_assert(strcmp(lexem_get_type(result), "IDENTIFIER") == 0, "lexem_peek trouve le premier lexème non-blank et non-comment");
-  test_assert(strcmp(lexem_get_value(result), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
+  test_assert(result != NULL, "lexem_peek returns a valid lexeme");
+  test_assert(strcmp(lexem_get_type(result), "IDENTIFIER") == 0, "lexem_peek finds the first non-blank and non-comment lexeme");
+  test_assert(strcmp(lexem_get_value(result), "my_var") == 0, "lexem_peek returns the correct lexeme value");
 
   list_delete(lex_list, lexem_delete);
 
@@ -74,7 +74,7 @@ void test_lexem_parse_peek() {
   list_t lex_list2 = queue_to_list(lexems2);
 
   lexem_t result2 = lexem_peek(&lex_list2);
-  test_assert(result2 == NULL, "lexem_peek retourne NULL si la liste ne contient que des lexèmes blancs ou des commentaires");
+  test_assert(result2 == NULL, "lexem_peek returns NULL when the list has only blanks/comments");
   list_delete(lex_list2, lexem_delete);
 
 
@@ -85,9 +85,9 @@ void test_lexem_parse_peek() {
   list_t lex_list3 = queue_to_list(lexems3);
 
   lexem_t result3 = lexem_peek(&lex_list3);
-  test_assert(result3 != NULL, "lexem_peek retourne un lexème valide");
-  test_assert(strcmp(lexem_get_type(result3), "IDENTIFIER") == 0, "lexem_peek trouve le premier lexème non-blank et non-comment");
-  test_assert(strcmp(lexem_get_value(result3), "my_var") == 0, "lexem_peek retourne le lexème avec la bonne valeur");
+  test_assert(result3 != NULL, "lexem_peek returns a valid lexeme");
+  test_assert(strcmp(lexem_get_type(result3), "IDENTIFIER") == 0, "lexem_peek finds the first non-blank and non-comment lexeme");
+  test_assert(strcmp(lexem_get_value(result3), "my_var") == 0, "lexem_peek returns the correct lexeme value");
 
   list_delete(lex_list3, lexem_delete);
 
@@ -97,11 +97,11 @@ void test_lexem_parse_peek() {
 void test_lexem_advance(){
 
   //test lexem_advance
-  test_suite("Test des lexem_advance");
+  test_suite("lexem_advance tests");
   test_suite("blank ,comment,IDENTIFIER");
   queue_t lexems1 = queue_new();
   lexem_t blank_lexem1 = lexem_new("blank", " ", 0, 0);
-  lexem_t comment_lexem1 = lexem_new("comment", "# Commentaire", 1, 0);
+  lexem_t comment_lexem1 = lexem_new("comment", "# Comment", 1, 0);
   lexem_t valid_lexem1 = lexem_new("IDENTIFIER", "my_var", 2, 0);
   lexem_t valid_lexem2 = lexem_new("integer", "123", 3, 0);
 
@@ -117,9 +117,9 @@ void test_lexem_advance(){
   INFO( "Liste: " ); list_print( lex_list, lexem_print ); printf( "\n" );
   INFO( "result1: " ); lexem_print( result1 ); printf( "\n" );  
 
-  test_assert(result1 != NULL, "lexem_advance retourne un lexème valide");
-  test_assert(strcmp(lexem_get_type(result1), "IDENTIFIER") == 0, "lexem_advance retourne le premier lexem valide");
-  test_assert(strcmp(lexem_get_value(result1), "my_var") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
+  test_assert(result1 != NULL, "lexem_advance returns a valid lexeme");
+  test_assert(strcmp(lexem_get_type(result1), "IDENTIFIER") == 0, "lexem_advance returns the first valid lexeme");
+  test_assert(strcmp(lexem_get_value(result1), "my_var") == 0, "lexem_advance returns the correct lexeme value");
   
   lexem_delete(result1);
   list_delete(lex_list, lexem_delete);
@@ -131,7 +131,7 @@ void test_lexem_advance(){
   q = enqueue(q, blank_lexem);
   lex_list = queue_to_list(q);
   lexem_advance(&lex_list);
-  test_assert(list_is_empty(lex_list), "lexem_advance ignore les lexèmes blancs");
+  test_assert(list_is_empty(lex_list), "lexem_advance skips blank lexemes");
   list_delete(lex_list, lexem_delete);
 
   test_suite("Liste one valid lexem");
@@ -140,9 +140,9 @@ void test_lexem_advance(){
   q2 = enqueue(q2, valid_lexem);
   lex_list = queue_to_list(q2);
   lexem_t result2 = lexem_advance(&lex_list);
-  test_assert(result2 != NULL, "lexem_advance retourne un lexème valide");
-  test_assert(strcmp(lexem_get_type(result2), "IDENTIFIER") == 0, "lexem_advance retourne le premier lexem valide");
-  test_assert(strcmp(lexem_get_value(result2), "my_var") == 0, "lexem_advance retourne le lexème avec la bonne valeur");
+  test_assert(result2 != NULL, "lexem_advance returns a valid lexeme");
+  test_assert(strcmp(lexem_get_type(result2), "IDENTIFIER") == 0, "lexem_advance returns the first valid lexeme");
+  test_assert(strcmp(lexem_get_value(result2), "my_var") == 0, "lexem_advance returns the correct lexeme value");
   lexem_delete(result2);
   list_delete(lex_list, lexem_delete);
 
@@ -151,10 +151,10 @@ void test_lexem_advance(){
 
 void test_next_lexem_is(){
 
-  //le test pour next_lexem_is
+  // test for next_lexem_is
   queue_t lexems = queue_new();
   lexem_t blank_lexem = lexem_new("blank", "", 0, 0);
-  lexem_t comment_lexem = lexem_new("comment", "# Commentaire", 1, 0);
+  lexem_t comment_lexem = lexem_new("comment", "# Comment", 1, 0);
   lexem_t valid_lexem = lexem_new("IDENTIFIER", "my_var", 2, 0);
   lexem_t valid_lexem2 = lexem_new("integer", "123", 3, 0);
 
@@ -167,19 +167,19 @@ void test_next_lexem_is(){
 
 
   // should retrun integer as next lexem
-  test_assert(next_lexem_is(&lex_list, "IDENTIFIER") == 1, "lexem est de type IDENTIFIER");
+  test_assert(next_lexem_is(&lex_list, "IDENTIFIER") == 1, "lexem is of type IDENTIFIER");
 
   // consume IDENTIFIER
   lexem_t result2 = lexem_advance(&lex_list);
 
   // should return integer as next lexem
-  test_assert(next_lexem_is(&lex_list, "integer") == 1, "lexem est de type integer");
+  test_assert(next_lexem_is(&lex_list, "integer") == 1, "lexem is of type integer");
 
   // consume integer
   lexem_t result1 = lexem_advance(&lex_list);
 
   // End of list in lex_list so should return -1 for NULL
-  test_assert(next_lexem_is(&lex_list, NULL) == -1, "lexem n'est pas de type demandé");
+  test_assert(next_lexem_is(&lex_list, NULL) == -1, "lexem is not of the requested type");
 
   lexem_delete(result1);
   lexem_delete(result2);
@@ -188,10 +188,10 @@ void test_next_lexem_is(){
 
 void test_print_parse_error(){
 
-  //le test pour lex_parse_error
+  // test for print_parse_error
   list_t l = NULL;
-  char *message1= "vide";
-  char *message2= "type invalide";
+  char *message1= "empty";
+  char *message2= "invalid type";
   queue_t q = queue_new();
   lexem_t blank_lexem = lexem_new("blanc", "", 0, 0);
   q = enqueue(q, blank_lexem);
@@ -199,12 +199,12 @@ void test_print_parse_error(){
 
   test_oracle_start(stdout);
   print_parse_error(message1 , &l);
-  test_oracle_check("la fonction print_parse_error, Erreur de syntaxe : vide (pas de lexème disponible pour localiser l'erreur)","Erreur de syntaxe : vide (pas de lexème disponible pour localiser l'erreur)");
+  test_oracle_check("print_parse_error function, Syntax error: empty (no lexeme available to locate the error)","Syntax error: empty (no lexeme available to locate the error)");
   
   
   test_oracle_start(stdout);
   print_parse_error(message2, &lex_list);
-  test_oracle_check("la fonction print_parse_error, Erreur de syntaxe : type invalide à la ligne 0, colonne 0","Erreur de syntaxe : type invalide à la ligne 0, colonne 0");
+  test_oracle_check("print_parse_error function, Syntax error: invalid type at line 0, column 0","Syntax error: invalid type at line 0, column 0");
 
   list_delete(lex_list, lexem_delete);
 }

@@ -84,12 +84,12 @@ int lexem_get_column(void *_lex)
   return lex->column;
 }
 
-// Retourne 1 si lex->type est exactement égal à type; 0 sinon
+// Return 1 if lex->type matches type exactly; 0 otherwise.
 int lexem_type_strict ( lexem_t lex , char * type ) {
   return ! strcmp ( lex ->type , type );
 }
 
-// Retourne 1 si type est une sous-chaîne qui commence exactement au début de lex->type; 0 sinon
+// Return 1 if type is a prefix of lex->type; 0 otherwise.
 int lexem_type ( lexem_t lex , char * type ) {
   return lex -> type == strstr ( lex ->type , type );
 }
@@ -102,12 +102,12 @@ int lexem_value ( lexem_t lex , char * value) {
   return lex -> value == strstr ( lex ->value , value );
 }
 
-/* Fonctions pour l'analyse syntaxique */
+/* Helper functions for syntax analysis. */
 
-// Filtrer les blancs et les commentaires
+// Skip blanks and comments.
 lexem_t lexem_peek(list_t *lexems) {
   if (lexems == NULL || *lexems == NULL) {
-    printf("Erreur : La liste des lexèmes est vide ou invalide\n");
+    printf("Error: lexeme list is empty or invalid\n");
     return NULL;
   }
 
@@ -121,18 +121,18 @@ lexem_t lexem_peek(list_t *lexems) {
   }
 
   if (list_is_empty(current)) {
-    printf("Erreur : Tous les lexèmes sont des blancs ou des commentaires\n");
+    printf("Error: all lexemes are blanks or comments\n");
   }
 
   return NULL;
 }
 
-// Retourne le premier lexème utile de la liste
+// Return the first useful lexeme from the list.
 lexem_t lexem_advance(list_t *lexems) {
   if (list_is_empty(*lexems)) return NULL;
 
   lexem_t lexem = lexem_peek(lexems);
-  if (lexem == NULL) { // Si lexem est NULL, alors il n'y a plus de lexèmes utiles dans la liste
+  if (lexem == NULL) { // No more useful lexemes in this list.
     while (!list_is_empty(*lexems)) *lexems = list_del_first(*lexems, lexem_delete);
     return NULL;
   }
@@ -144,7 +144,7 @@ lexem_t lexem_advance(list_t *lexems) {
   }
 
   if (!tmp) {
-    printf("Pas d'éléments valides dans la liste\n");
+    printf("No valid elements left in the list\n");
     return NULL;
   }
 
@@ -155,7 +155,7 @@ lexem_t lexem_advance(list_t *lexems) {
   return lexem;
 }
 
-// Determiner si le prochain lexème utile est bien du type demande
+// Check whether the next useful lexeme has the requested type.
 int next_lexem_is(list_t *lexems, char *type){
   if(list_is_empty(*lexems)) return -1;
 
@@ -164,19 +164,19 @@ int next_lexem_is(list_t *lexems, char *type){
   return lexem_type(lexem, type);
 }
 
-// Affihcerle meassage d'erreur msg en le situant grace aux coordonnées du lexème en tete de la liste *lexems
+// Print parse error msg and locate it using the first lexeme in *lexems.
 void print_parse_error(char *msg, list_t *lexems){
   if(lexems ==  NULL || *lexems == NULL){
-    printf("Erreur de syntaxe : %s (pas de lexème disponible pour localiser l'erreur)\n", msg);
+    printf("Syntax error: %s (no lexeme available to locate the error)\n", msg);
     return;
   }
 
   lexem_t lexem = (*lexems)->content;
   if( lexem == NULL){
-    printf("Erreur de syntaxe : %s (lexème invalide)", msg);
+    printf("Syntax error: %s (invalid lexeme)", msg);
   }
 
-  printf( "Erreur de syntaxe : %s à la ligne %d, colonne %d", msg, lexem->line, lexem->column);
+  printf( "Syntax error: %s at line %d, column %d", msg, lexem->line, lexem->column);
 }
 
 

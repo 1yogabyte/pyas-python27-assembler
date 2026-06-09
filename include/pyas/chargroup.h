@@ -19,75 +19,74 @@ typedef enum {
   OPERATOR_PLUS
 } chargroup_operator_e;
 
-// @TODO Faire un type opaque...
+// @TODO Make this type opaque.
 struct chargroup {
-  char set[128]; // ou char set[256] . Un tableau de booléen indexé par un caractère
-  chargroup_operator_e operator; // Utilisation de l'énumération pour les opérateurs
-  int chapeau; //indique la présence d'un ^ (1) ou non (0 par défaut)
+  char set[128]; // could also be char set[256], boolean array indexed by character code
+  chargroup_operator_e operator; // selected postfix operator
+  int chapeau; // indicates whether '^' is present (1) or not (0)
 };
 
 typedef struct chargroup * chargroup_t;
 
-// Alloue un groupe de caractère, initialement
-// sans caractère et sans operateur *
+// Allocate a new character group, initially
+// without characters and with no postfix operator.
 chargroup_t chargroup_new();
 
-// Libère la mémoire d'un groupe de caractère
+// Free memory for a character group.
 // PRECONDITION cg != NULL
 void chargroup_delete(chargroup_t cg);
 
-// Affiche la chargroup, au format donné dans le sujet
-// Les caractères spéciaux (comme BELL, code ASCII 7)
-// seront affichés avec le symbole € (code ASCI 128)
+// Print the character group in the expected project format.
+// Special characters (such as BELL, ASCII code 7)
+// are rendered with the fallback symbol (ASCII code 128).
 // PRECONDITION cg != NULL
 void chargroup_print(chargroup_t cg);
 
-// Ajoute le caractère de code ASCII c dans le chargroup cg
+// Add ASCII character c to character group cg.
 // PRECONDITION cg != NULL
 // PRECONDITION : 0<=c
 void chargroup_add_char(chargroup_t cg, char c);
 
-// Ajoute les caractères de code ASCII c1 à c2 dans le chargroup cg
+// Add ASCII characters from c1 to c2 (inclusive) to cg.
 // PRECONDITION cg != NULL
 // PRECONDITION : 0<=c1 et c2
 // PRECONDITION : c1<c2
 void chargroup_add_all_chars_between(chargroup_t cg, char c1, char c2) ;
 
-// Ajoute tous les caractères (ASCII 0 à 128) du chargroup cg
+// Add all ASCII characters (0 to 127) to cg.
 // PRECONDITION cg != NULL
-// (utile pour l'opérateur point ".")
+// (useful for the dot operator ".")
 void chargroup_add_all_chars(chargroup_t cg);
 
-//ajouter plusieurs caractères à un chargroup à partir d'une chaîne de caractères
-//precondition cg != NULL et list != NULL
+// Add multiple characters from a C string list to cg.
+// PRECONDITION cg != NULL and list != NULL
 void chargroup_add_list(chargroup_t cg, const char* list);
 
-// Retourne "vrai" (1) si le caractère c est dans le chargroup, "faux" (0) sinon
+// Return 1 if character c belongs to cg, 0 otherwise.
 // PRECONDITION cg != NULL
 // PRECONDITION : 0<=c
 int chargroup_has_char(chargroup_t cg, char c);
 
-//vérifie si tous les caractères de la liste sont dans le chargroup
-//retourne 1 si tous les caractères sont présents, 0 sinon
+// Return 1 if all characters in list are present in cg, 0 otherwise.
 int chargroup_has_list(chargroup_t cg, const char *list);
-// Retourne "vrai" (1) si les caractères de c1 à c2 sont dans le chargroup, "faux" (0) sinon
+// Return 1 if all characters from c1 to c2 are present in cg, 0 otherwise.
 // PRECONDITION cg != NULL
 // PRECONDITION : 0<=c1 et c2
 int chargroup_has_all_chars_between(chargroup_t cg, char c1, char c2);
 
-// Allume l'opérateur spécifié
+// Enable the specified postfix operator.
 // PRECONDITION cg != NULL
 void chargroup_set_operator(chargroup_t cg, chargroup_operator_e op);
 
-// Retourne l'opérateur activé dans le chargroup cg
+// Return the active postfix operator in cg.
 // PRECONDITION cg != NULL
 chargroup_operator_e chargroup_get_operator(chargroup_t cg);
 
-// Inverse les booléens de set du char s'il y a un ^
+// Invert boolean values in set when '^' is active.
 // PRECONDITION cg != NULL
 void chargroup_inverse(chargroup_t cg);
 
-// Ajoute un chapeau au chargroup
+// Set whether '^' is active for this character group.
 // PRECONDITION cg != NULL
 void chargroup_set_chapeau(chargroup_t cg, int chap);
 
@@ -99,14 +98,14 @@ void chargroup_set_chapeau(chargroup_t cg, int chap);
 
 
 ////////
-// Fonctions callback pour le cas ou des chargroup
-// sont placés dans des listes chaînées génériques
+// Callback helpers when chargroup values
+// are stored in generic linked lists.
 ////////
 
-// Fonction "callback" de libération mémoire
+// Memory release callback.
 int chargroup_delete_cb(void * cg);
 
-// Fonction "callback" d'affichage d'un groupe de caractères
+// Print callback.
 int chargroup_print_cb(void * cg);
 
 

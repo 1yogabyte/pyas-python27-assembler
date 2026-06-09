@@ -8,7 +8,7 @@ int main ( int argc, char *argv[] ) {
 
 
     if ( argc < 2 ) {
-        fprintf( stderr, "Usage :\n\t%s regexp text\n", argv[ 0 ] );
+        fprintf( stderr, "Usage:\n\t%s regexp text\n", argv[ 0 ] );
         exit( EXIT_FAILURE );
     }
 
@@ -16,7 +16,7 @@ int main ( int argc, char *argv[] ) {
     int error = 0;
     l = re_read(argv[1], &error);
     if ( nilp(l) ) {
-        fprintf( stderr, "Erreur : regexp invalide.\n" );
+        fprintf( stderr, "Error: invalid regexp.\n" );
         exit( EXIT_FAILURE );
     }
 

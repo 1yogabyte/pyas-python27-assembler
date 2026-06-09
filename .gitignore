@@ -10,3 +10,16 @@ bin/
 # Ignore test_oracle traces
 *.stderr
 *.stdout
+
+# Keep school/course documents local by default.
+*.pdf
+
+# Keep planning/management and private report artifacts local.
+report/
+reports/
+rapport/
+planning/
+docs-private/
+
+# Keep project-management screenshots private by default.
+image/gestion.png
